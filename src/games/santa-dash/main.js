@@ -3,7 +3,10 @@ import { World } from './world.js';
 import { createGame, step, jump, setDuck, setLane, moveLane, score, nextObstacle, drainEvents, runSpeed, timeLeft, multiplier, CFG } from './game.js';
 import { JumpDetector, assignPoses } from './jump.js';
 import * as audio from './audio.js';
+import { getBest, submitScore } from '../../shared/scores.js';
+import { HUB_URL } from '../../shared/paths.js';
 
+const GAME_ID = 'santa-dash';
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.floor(n).toLocaleString('vi-VN');
 
@@ -39,7 +42,7 @@ let lastCountShown = 0;
 let overAt = 0;
 let paused = false;
 let resumeAt = 0;
-let best = Number(localStorage.getItem('santa-dash-best')) || 0;
+let best = getBest(GAME_ID);
 
 // ---------------- screens ----------------
 
@@ -118,7 +121,7 @@ async function startCamera() {
   $('loadingText').textContent = 'Đang mở camera…';
   try {
     if (!cam) {
-      const pose = await import('./pose.js');
+      const pose = await import('../../shared/pose.js');
       await pose.openCamera($('video'));
       $('loadingText').textContent = 'Đang tải bộ nhận diện cơ thể…';
       let landmarker;
@@ -329,8 +332,8 @@ function endRun() {
   audio.stopMusic();
   audio.sfx('over');
   const s = score(game);
-  const isBest = s > best;
-  if (isBest) { best = s; localStorage.setItem('santa-dash-best', String(best)); }
+  const isBest = submitScore(GAME_ID, s);
+  if (isBest) best = s;
   $('overTag').textContent = isBest ? 'HẾT LƯỢT · KỶ LỤC MỚI!' : 'HẾT LƯỢT';
   $('overTitle').textContent = isBest ? 'Kỷ lục mới, tuyệt vời!' : s > 1500 ? 'Giỏi lắm, chú tuần lộc nhỏ!' : 'Suýt nữa thì được rồi!';
   $('ovScore').textContent = fmt(s);
@@ -534,7 +537,8 @@ window.addEventListener('blur', () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') { audio.toggleMute(); renderMute(); return; }
-  if (e.code === 'Escape' && mode !== 'menu' && mode !== 'loading') { audio.stopMusic(); setMode('menu'); return; }
+  if (e.code === 'Escape' && mode === 'menu') { location.href = HUB_URL; return; }
+  if (e.code === 'Escape' && mode !== 'loading') { audio.stopMusic(); setMode('menu'); return; }
   if (mode === 'menu' && (e.code === 'Digit1' || e.code === 'Digit2')) { setPlayers(e.code === 'Digit1' ? 1 : 2); return; }
   if (DUCK_KEYS.has(e.code)) {
     if (mode === 'play') {

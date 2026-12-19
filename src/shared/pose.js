@@ -1,9 +1,9 @@
 // Webcam + MediaPipe Pose Landmarker. Runs entirely in the browser; frames never leave the device.
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { asset } from './paths.js';
 
-const BASE = import.meta.env.BASE_URL;
-const WASM_PATH = `${BASE}mediapipe/wasm`;
-const MODEL_PATH = `${BASE}models/pose_landmarker_lite.task`;
+const WASM_PATH = asset('mediapipe/wasm');
+const MODEL_PATH = asset('models/pose_landmarker_lite.task');
 
 // Skeleton edges to draw in the picture-in-picture view
 const EDGES = [
@@ -32,12 +32,12 @@ export async function openCamera(video) {
   return stream;
 }
 
-export async function createLandmarker() {
+export async function createLandmarker({ numPoses = 2 } = {}) {
   const fileset = await FilesetResolver.forVisionTasks(WASM_PATH);
   const options = (delegate) => ({
     baseOptions: { modelAssetPath: MODEL_PATH, delegate },
     runningMode: 'VIDEO',
-    numPoses: 2, // up to two players; single player keeps the biggest body
+    numPoses, // up to two players by default; single player keeps the biggest body
     minPoseDetectionConfidence: 0.5,
     minPosePresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,

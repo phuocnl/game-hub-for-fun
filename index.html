@@ -3,183 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Santa Dash – Nhảy thật, Noel nhảy theo</title>
+  <title>Game Hub – Trò chơi vận động trên trình duyệt</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/hub/hub.css">
 </head>
 <body>
-  <canvas id="game" aria-label="Màn chơi Santa Dash"></canvas>
-
-  <!-- In-game HUD -->
-  <div id="hud" class="hud hidden">
-    <div class="chip"><span class="label">ĐIỂM</span><span class="value" id="hudScore">0</span></div>
-    <div class="chip"><span class="label">QUÃNG ĐƯỜNG</span><span class="value" id="hudDist">0 m</span></div>
-    <div class="chip row">
-      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="#E8473F"/><rect x="2" y="6" width="20" height="5" rx="1.5" fill="#FF6B5E"/><rect x="10.5" y="6" width="3" height="15" fill="#F2C14E"/></svg>
-      <span class="value" id="hudGifts">× 0</span>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="var(--accent)"/>
+        <path d="M11 17h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="var(--bg)"/>
+      </svg>
+      <span>Game Hub</span>
     </div>
-    <div class="chip row" id="hudLives" aria-label="Mạng"></div>
-    <div class="chip row star-chip hidden" id="hudStar" aria-label="Nhân đôi điểm">
-      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#FFD84A"/></svg>
-      <span class="value">×2</span>
-      <span class="star-bar"><i id="hudStarBar"></i></span>
-    </div>
-  </div>
-  <div id="powerPop" class="power-pop hidden"></div>
-  <div id="speed" class="speed hidden">
-    <span class="label">TỐC ĐỘ</span><div class="bars" id="speedBars"></div><span class="value" id="speedValue">x1.0</span>
-  </div>
-  <!-- 2-player HUD: one panel per half, race timer in the middle -->
-  <div id="hudVs" class="hud-vs hidden">
-    <div class="vs-panel p1">
-      <div class="vs-who"><span class="vs-tag">NGƯỜI CHƠI 1 · <kbd>WASD</kbd></span><b>Ông già Noel</b></div>
-      <div class="vs-num"><span class="label">ĐIỂM</span><b id="vsScore0">0</b></div>
-      <div class="vs-num"><span class="label">QUÃNG ĐƯỜNG</span><b id="vsDist0">0 m</b></div>
-    </div>
-    <div class="vs-mid"><div class="vs-time" id="vsTime">1:30</div><div class="vs-badge">VS</div></div>
-    <div class="vs-panel p2">
-      <div class="vs-who"><span class="vs-tag">NGƯỜI CHƠI 2 · <kbd>↑←↓→</kbd></span><b>Yêu tinh</b></div>
-      <div class="vs-num"><span class="label">ĐIỂM</span><b id="vsScore1">0</b></div>
-      <div class="vs-num"><span class="label">QUÃNG ĐƯỜNG</span><b id="vsDist1">0 m</b></div>
-    </div>
-  </div>
-  <div id="vsDivider" class="vs-divider hidden"></div>
-  <div id="vsLead" class="vs-lead hidden"></div>
+  </header>
 
-  <div id="banner" class="banner hidden">NHẢY!</div>
-  <div id="banner2" class="banner right hidden">NHẢY!</div>
-  <div id="toast" class="toast hidden"></div>
-  <div id="countdown" class="countdown hidden"></div>
-  <div id="flash" class="flash"></div>
-  <div id="flash2" class="flash right"></div>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Chọn một game và bắt đầu vận động</h1>
+      <p>Các game chạy ngay trên trình duyệt. Có game điều khiển bằng chính cơ thể bạn qua webcam, cũng có thể chơi bằng bàn phím, chuột hoặc cảm ứng.</p>
+    </section>
 
-  <!-- Webcam picture-in-picture (large during calibration, small in play) -->
-  <div id="pip" class="pip hidden">
-    <div class="pip-view">
-      <video id="video" playsinline muted></video>
-      <canvas id="skel"></canvas>
-      <span class="pip-live"><i></i>CAMERA</span>
-    </div>
-    <div class="pip-status"><span id="pipLabel">Đang tìm bạn…</span><span id="pipValue"></span></div>
-    <div class="meter"><i id="riseBar"></i></div>
-  </div>
-
-  <button id="muteBtn" class="icon-btn" type="button" aria-label="Tắt / bật âm thanh (M)"></button>
-
-  <!-- Start screen -->
-  <section id="menu" class="screen menu">
-    <div class="menu-col">
-      <div class="tag">GAME GIÁNG SINH · ĐIỀU KHIỂN BẰNG CƠ THỂ</div>
-      <h1 class="title">Santa <span>Dash</span></h1>
-      <p class="lead">Bạn nhảy thật, ông già Noel nhảy theo. Vượt người tuyết, nhặt quà, chạy xa nhất có thể!</p>
-      <div class="seg" role="group" aria-label="Số người chơi">
-        <button id="btnP1" type="button" aria-pressed="true">1 người</button>
-        <button id="btnP2" type="button" aria-pressed="false">2 người đối kháng</button>
+    <section aria-labelledby="listTitle">
+      <div class="list-head">
+        <h2 id="listTitle">Tất cả game</h2>
+        <span class="count" id="count"></span>
       </div>
-      <div class="buttons">
-        <button id="btnCamera" class="btn primary" type="button">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
-          Chơi bằng camera
-        </button>
-        <button id="btnKeyboard" class="btn secondary" type="button">Chơi bằng bàn phím</button>
-      </div>
-      <p class="hint" id="menuHint">Bàn phím: <kbd>Space</kbd> hoặc <kbd>↑</kbd> để nhảy · chạm màn hình cũng được</p>
-      <p class="best" id="menuBest"></p>
-    </div>
-    <div class="moves">
-      <div class="move"><div class="num red">1</div><div><b>Đứng cách camera 2–3 m</b><span>Thấy được toàn thân, từ đầu tới chân</span></div></div>
-      <div class="move"><div class="num green">2</div><div><b>Đứng yên 3 giây</b><span>Để game đo chiều cao của bạn</span></div></div>
-      <div class="move"><div class="num blue">3</div><div><b>Nhảy, ngồi, nghiêng!</b><span>Vòng vàng: nhảy. Vòng xanh: ngồi xuống. Vòng đỏ dưới tháp quà: nghiêng người sang làn khác</span></div></div>
-    </div>
-    <p class="privacy">Hình ảnh camera chỉ xử lý ngay trên máy bạn, không gửi đi đâu.</p>
-  </section>
+      <ul class="grid" id="grid"></ul>
+    </section>
+  </main>
 
-  <!-- Loading / errors -->
-  <section id="loading" class="screen center hidden">
-    <div class="spinner"></div>
-    <p id="loadingText">Đang mở camera…</p>
-  </section>
-  <section id="error" class="screen center hidden">
-    <h2>Không mở được camera</h2>
-    <p id="errorText"></p>
-    <div class="buttons">
-      <button id="btnRetry" class="btn primary" type="button">Thử lại</button>
-      <button id="btnErrKeyboard" class="btn secondary" type="button">Chơi bằng bàn phím</button>
-    </div>
-  </section>
+  <footer class="foot">
+    <p>Hình ảnh camera chỉ được xử lý ngay trên máy bạn, không gửi đi đâu. Kỷ lục được lưu trong trình duyệt này.</p>
+  </footer>
 
-  <!-- Calibration -->
-  <section id="calib" class="screen calib hidden">
-    <div class="calib-panel">
-      <div class="tag">HIỆU CHỈNH</div>
-      <h2 id="calibTitle">Đứng yên trong khung nhé!</h2>
-      <p id="calibText">Game đo chiều cao và tư thế đứng của bạn để nhận ra cú nhảy chính xác, dù bạn cao hay thấp, đứng gần hay xa.</p>
-      <div class="ring-row">
-        <div class="ring" id="calibRing"><span id="calibCount">3</span></div>
-        <span id="calibState">Đang tìm bạn…</span>
-      </div>
-      <div class="calib-vs hidden" id="calibVs">
-        <div class="pcard p1"><div class="ring" id="calibRing0"><span id="calibCount0">3</span></div><div><b>Người chơi 1 · Noel</b><span id="calibState0">Đứng nửa bên trái</span></div></div>
-        <div class="pcard p2"><div class="ring" id="calibRing1"><span id="calibCount1">3</span></div><div><b>Người chơi 2 · Yêu tinh</b><span id="calibState1">Đứng nửa bên phải</span></div></div>
-      </div>
-      <ul class="checks" id="calibChecks">
-        <li id="chkBody"><i></i>Thấy vai và hông</li>
-        <li id="chkFeet"><i></i>Thấy toàn thân, từ đầu tới chân</li>
-        <li id="chkStill"><i></i>Đứng yên 3 giây</li>
-        <li id="chkJump"><i></i>Nhảy thử 1 lần để bắt đầu (trong game: ngồi thụp để chui dây kim tuyến, nghiêng người để đổi làn)</li>
-      </ul>
-      <button id="btnCalibSkip" class="btn ghost" type="button">Bỏ qua, chơi bằng bàn phím</button>
-    </div>
-  </section>
-
-  <!-- Game over -->
-  <section id="over" class="screen over hidden">
-    <div class="over-card">
-      <div class="tag" id="overTag">HẾT LƯỢT</div>
-      <h2 id="overTitle">Giỏi lắm, chú tuần lộc nhỏ!</h2>
-      <div class="stats">
-        <div><span>ĐIỂM</span><b id="ovScore">0</b></div>
-        <div><span>QUÃNG ĐƯỜNG</span><b id="ovDist">0 m</b></div>
-        <div><span>QUÀ NHẶT</span><b id="ovGifts">0</b></div>
-        <div><span>KỶ LỤC</span><b id="ovBest">0</b></div>
-      </div>
-      <p id="ovFun"></p>
-      <div class="buttons">
-        <button id="btnAgain" class="btn primary" type="button">Chơi lại</button>
-        <button id="btnHome" class="btn secondary" type="button">Màn hình chính</button>
-      </div>
-      <p class="hint" id="overHint"></p>
-    </div>
-  </section>
-
-  <!-- 2-player results -->
-  <section id="overVs" class="screen over hidden">
-    <div class="over-card">
-      <div class="tag">KẾT QUẢ ĐỐI KHÁNG</div>
-      <h2 id="vsWinner">Ông già Noel thắng!</h2>
-      <div class="vs-result">
-        <div class="vs-col p1" id="vsCol0">
-          <span class="vs-tag">NGƯỜI CHƠI 1</span><b class="vs-name">Ông già Noel</b>
-          <div class="vs-big" id="vsrScore0">0</div><span class="vs-unit">điểm</span>
-          <ul><li>Quãng đường <b id="vsrDist0">0 m</b></li><li>Quà nhặt <b id="vsrGifts0">0</b></li><li>Va chạm <b id="vsrHits0">0</b></li></ul>
-        </div>
-        <div class="vs-col p2" id="vsCol1">
-          <span class="vs-tag">NGƯỜI CHƠI 2</span><b class="vs-name">Yêu tinh</b>
-          <div class="vs-big" id="vsrScore1">0</div><span class="vs-unit">điểm</span>
-          <ul><li>Quãng đường <b id="vsrDist1">0 m</b></li><li>Quà nhặt <b id="vsrGifts1">0</b></li><li>Va chạm <b id="vsrHits1">0</b></li></ul>
-        </div>
-      </div>
-      <p class="vs-rule">Điểm = quãng đường + 50 mỗi hộp quà − 100 mỗi lần va chạm.</p>
-      <div class="buttons">
-        <button id="btnVsAgain" class="btn primary" type="button">Đấu lại</button>
-        <button id="btnVsHome" class="btn secondary" type="button">Màn hình chính</button>
-      </div>
-      <p class="hint" id="vsHint"></p>
-    </div>
-  </section>
-
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/hub/main.js"></script>
 </body>
 </html>

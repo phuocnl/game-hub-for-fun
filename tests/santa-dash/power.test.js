@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, setLane, drainEvents, score, multiplier, CFG } from '../src/game.js';
+import { createGame, step, setLane, drainEvents, score, multiplier, CFG } from '../../src/games/santa-dash/game.js';
 import { play } from './bot.js';
 
 const DT = 1 / 60;

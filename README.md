@@ -1,17 +1,42 @@
-# Santa Dash 🎅
+# Game Hub
 
-Game chạy vô tận 3D chủ đề Giáng sinh, chơi trên trình duyệt. Người chơi **nhảy thật** trước webcam, ông già Noel trong game nhảy theo để vượt người tuyết, chồng hộp quà và xe trượt tuyết.
+Bộ sưu tập game vận động chơi trên trình duyệt. Trang Hub liệt kê các game; mỗi game là một trang riêng, có thể điều khiển bằng cơ thể qua webcam hoặc bằng bàn phím, chuột, cảm ứng.
 
-## Chạy game
+| Game | Thể loại | Điều khiển |
+|---|---|---|
+| [Santa Dash](#santa-dash-) | Chạy vô tận 3D, 1–2 người | Nhảy, ngồi, nghiêng người · bàn phím · cảm ứng |
+| [Chém Trái Cây](#chém-trái-cây-) | Phản xạ, 1–2 người | Vung tay · chuột · cảm ứng |
+
+## Chạy
 
 ```bash
 npm install
-npm run dev        # mở http://localhost:5173
-npm test           # kiểm thử logic (bộ nhận diện nhảy và luật chơi)
-npm run build      # bản tĩnh trong dist/, deploy lên host https bất kỳ
+npm run dev        # mở http://localhost:5173 (trang Hub)
+npm test           # kiểm thử logic của mọi game
+npm run build      # bản tĩnh trong dist/, deploy lên host https bất kỳ (kể cả thư mục con)
 ```
 
 Camera chỉ hoạt động khi mở game qua `localhost` hoặc `https`.
+
+## Cấu trúc Hub
+
+| Đường dẫn | Vai trò |
+|---|---|
+| `index.html`, `src/hub/` | Trang Hub. Danh sách game nằm trong `src/hub/games.js` |
+| `games/<id>/index.html` | Trang của từng game. Vite tự nhận mọi thư mục trong `games/` |
+| `src/games/<id>/` | Code của từng game |
+| `src/shared/pose.js` | Webcam và MediaPipe Pose Landmarker, dùng chung |
+| `src/shared/scores.js` | Kỷ lục mỗi game, lưu trong `localStorage` (`gamehub:<id>:best`) để Hub hiển thị |
+| `src/shared/paths.js` | Đường dẫn tới `public/` đúng từ mọi trang. Trang game khai báo `<meta name="hub-root" content="../../">` |
+| `tests/<id>/` | Test logic của từng game |
+
+**Thêm game mới:** tạo `games/<id>/index.html` (có thẻ `hub-root`), viết code trong `src/games/<id>/`, rồi thêm một mục vào `src/hub/games.js`. Trong game, `Esc` ở màn hình chính quay về Hub.
+
+---
+
+# Santa Dash 🎅
+
+Game chạy vô tận 3D chủ đề Giáng sinh. Người chơi **nhảy thật** trước webcam, ông già Noel trong game nhảy theo để vượt người tuyết, chồng hộp quà và xe trượt tuyết.
 
 ## Cách chơi
 
@@ -38,7 +63,7 @@ Từ 150 m trở đi, thỉnh thoảng có một vật phẩm phát sáng lơ l�
 
 Với camera: đứng cách camera 2–3 m, thấy toàn thân. Đứng yên 3 giây để hiệu chỉnh, rồi nhảy thử 1 lần để bắt đầu. Khi thua, nhảy một cái để chơi lại.
 
-Phím khác: `M` bật/tắt âm thanh, `Esc` về màn hình chính.
+Phím khác: `M` bật/tắt âm thanh, `Esc` về màn hình chính của game; ở màn hình chính, `Esc` về Hub.
 
 ### 2 người đối kháng
 
@@ -60,17 +85,74 @@ Chọn **2 người đối kháng** ở màn hình chính (hoặc bấm phím `2
 - Bù độ trễ camera: nếu chạm vật cản mà người chơi nhảy (hoặc ngồi với dây kim tuyến, đổi làn với tháp quà) trong vòng 0,16 giây sau đó, vẫn được tính là qua.
 - Nếu camera không thấy người chơi, game tự tạm dừng và chạy tiếp khi người chơi quay lại khung hình.
 
-Các ngưỡng nằm trong `DEFAULTS` ở [src/jump.js](src/jump.js). Tốc độ, độ cao nhảy và khoảng cách giữa các vật cản nằm trong `CFG` ở [src/game.js](src/game.js).
+Các ngưỡng nằm trong `DEFAULTS` ở [src/games/santa-dash/jump.js](src/games/santa-dash/jump.js). Tốc độ, độ cao nhảy và khoảng cách giữa các vật cản nằm trong `CFG` ở [src/games/santa-dash/game.js](src/games/santa-dash/game.js).
 
-## Cấu trúc
+## Cấu trúc (src/games/santa-dash/)
 
 | File | Vai trò |
 |---|---|
-| `src/jump.js` | Bộ nhận diện nhảy, chia người vào từng nửa khung hình (thuần logic, có test) |
-| `src/game.js` | Luật chơi: vật lý, sinh vật cản, va chạm, điểm, luật đối kháng (thuần logic, có test) |
-| `src/world.js` | Cảnh 3D bằng three.js, dựng từ hình khối cơ bản |
-| `src/pose.js` | Webcam, MediaPipe, vẽ khung xương |
-| `src/audio.js` | Hiệu ứng âm thanh và nhạc Jingle Bells tổng hợp bằng Web Audio |
-| `src/main.js` | Chuyển màn hình, HUD, điều khiển |
+| `jump.js` | Bộ nhận diện nhảy, chia người vào từng nửa khung hình (thuần logic, có test) |
+| `game.js` | Luật chơi: vật lý, sinh vật cản, va chạm, điểm, luật đối kháng (thuần logic, có test) |
+| `world.js` | Cảnh 3D bằng three.js, dựng từ hình khối cơ bản |
+| `src/shared/pose.js` | Webcam, MediaPipe, vẽ khung xương (dùng chung với các game khác) |
+| `audio.js` | Hiệu ứng âm thanh và nhạc Jingle Bells tổng hợp bằng Web Audio |
+| `main.js` | Chuyển màn hình, HUD, điều khiển |
 
 Model nhận diện nằm sẵn trong `public/models/`. File wasm của MediaPipe được tự động chép vào `public/mediapipe/` mỗi khi chạy `dev` hoặc `build`, nên game chạy được cả khi không có mạng.
+
+---
+
+# Chém Trái Cây 🍉
+
+Trái cây bay lên từ dưới màn hình. Vung tay thật nhanh trước webcam để chém, chém nhiều trái trong một nhát để ăn combo, và tránh bom.
+
+## Cách chơi
+
+| Chế độ | Luật |
+|---|---|
+| **60 giây** (mặc định) | Chém được bao nhiêu thì chém. Rơi mất trái cây không bị phạt. Chém trúng bom bị trừ 50 điểm (không xuống dưới 0). |
+| **3 mạng** | Mỗi trái cây rơi mất hoặc mỗi lần chém trúng bom là mất 1 mạng. Hết mạng thì thua. Càng lâu trái cây bay càng nhiều và càng nhanh. |
+
+- **Điểm:** 10 điểm mỗi trái. Chém từ 3 trái trở lên trong cùng một nhát được thưởng thêm 10 điểm cho mỗi trái.
+- **Một nhát chém** kết thúc khi tay chậm lại, đổi hướng (vung ngược lại), nhấc chuột/ngón tay lên, hoặc sau 1 giây. Vì vậy vung tay qua lại liên tục không tạo được một combo dài mãi.
+- **Trái cây:** dưa hấu, thanh long, xoài, cam, táo, kiwi. **Bom** màu đen, có viền đỏ nhấp nháy và dấu ✕.
+- Không có bom trong 6 giây đầu, và mỗi đợt có nhiều nhất một quả bom.
+
+| Điều khiển | Cách chém | Bắt đầu / chơi lại |
+|---|---|---|
+| Camera | Vung tay nhanh. Mỗi tay có một vệt kiếm riêng (tay trái màu xanh, tay phải màu vàng) | Chém trái dưa "Bắt đầu"; sau khi thua, chém trái cam để chơi lại, trái táo để về menu |
+| Chuột / cảm ứng | Giữ chuột (hoặc đặt ngón tay) rồi vuốt | Như trên, hoặc phím `Enter` |
+
+Với camera: đứng cách camera 1–2 m để camera thấy nửa người trên và hai tay. Nếu camera không thấy bạn hơn 1 giây, game tự tạm dừng và chạy tiếp khi bạn quay lại.
+
+Phím: `1` / `2` chọn số người chơi ở menu, `M` bật/tắt âm thanh, `Esc` về menu (ở menu thì về Hub).
+
+### 2 người đối kháng
+
+Chọn **2 người đối kháng** ở menu (hoặc phím `2`). Màn hình chia đôi: người chơi 1 bên trái (kiếm màu xanh), người chơi 2 bên phải (kiếm màu cam).
+
+- Hai nửa bay ra **cùng một loạt trái cây và bom, cùng lúc, cùng đường bay**, nên trận đấu công bằng. Trái cây bay ra không phụ thuộc vào việc mỗi người chém trúng hay trượt.
+- Trận đấu dài 60 giây, tính điểm như chế độ 60 giây. Ai nhiều điểm hơn thì thắng; bằng điểm là hòa. Màn kết quả có điểm, số trái chém được, combo lớn nhất và số lần trúng bom của mỗi người.
+- Mỗi người chỉ chém được trái cây ở nửa của mình. Tay vung sang nửa bên kia không chém được gì.
+- **Bắt đầu:** mỗi người chém trái dưa ở nửa của mình để báo sẵn sàng. Khi cả hai đã sẵn sàng, game đếm ngược 3‑2‑1.
+- **Camera:** một camera cho cả hai người, đứng cạnh nhau cách camera khoảng 2 m. Người đứng nửa trái khung hình (theo hình trên màn hình) là người chơi 1. Nếu camera không thấy một trong hai người hơn 1 giây, trận đấu tạm dừng.
+- **Màn hình cảm ứng:** mỗi người vuốt trên nửa màn hình của mình. Chuột chỉ có một con trỏ, nên trên máy không có màn hình cảm ứng thì 2 người cần chơi bằng camera.
+
+## Nhận diện tay
+
+- Dùng chung model MediaPipe Pose (bản lite) với Santa Dash, không tải thêm model. Vị trí tay là trung bình của cổ tay, khớp ngón trỏ và ngón út.
+- Hình camera được lật như gương và phủ kín màn hình; vị trí tay được tính theo đúng phép biến đổi đó nên vệt kiếm nằm đúng trên tay trong hình.
+- Chỉ những chuyển động nhanh hơn `minSliceSpeed` (650 đơn vị/giây, màn hình cao 1000 đơn vị) mới chém, nên để tay yên trên trái cây không tính.
+- Với camera, vùng chém rộng hơn trái cây 34 đơn vị (chuột: 14) để bù cho sai số nhận diện.
+
+Kích thước trái cây chỉnh bằng `fruitScale` (hiện là 1,5). Các thông số nằm trong `CFG` ở [src/games/fruit-slice/slice.js](src/games/fruit-slice/slice.js) và `PAD` ở [src/games/fruit-slice/main.js](src/games/fruit-slice/main.js).
+
+## Cấu trúc (src/games/fruit-slice/)
+
+| File | Vai trò |
+|---|---|
+| `slice.js` | Luật chơi: ném trái cây, vật lý, chém, combo, điểm, mạng, người thắng khi đối kháng (thuần logic, có test) |
+| `hands.js` | Từ điểm khung xương ra vị trí tay trên màn hình, làm mượt, chia hai người theo nửa khung hình (thuần logic, có test) |
+| `render.js` | Vẽ trái cây, nửa trái bị chém, nước ép, vệt kiếm bằng canvas |
+| `audio.js` | Âm thanh tổng hợp bằng Web Audio |
+| `main.js` | Màn hình, HUD, chuột / cảm ứng, camera |

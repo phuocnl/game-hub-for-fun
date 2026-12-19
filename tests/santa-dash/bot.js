@@ -1,4 +1,4 @@
-import { jump, setDuck, setLane, nextObstacle } from '../src/game.js';
+import { jump, setDuck, setLane, nextObstacle } from '../../src/games/santa-dash/game.js';
 
 /** A good player: jumps low obstacles, crouches under garlands, sidesteps gift towers. */
 export function play(g) {

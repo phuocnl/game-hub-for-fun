@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { JumpDetector, bodyMetrics } from '../src/jump.js';
+import { JumpDetector, bodyMetrics } from '../../src/games/santa-dash/jump.js';
 
 // Build a 33-point pose with shoulders/hips/ankles at the given heights (normalized, y down).
 function pose({ hipY = 0.55, torso = 0.2, scale = 1, visibility = 0.99, ankles = true } = {}) {

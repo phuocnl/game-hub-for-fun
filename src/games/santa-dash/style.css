@@ -238,3 +238,8 @@ kbd { display: inline-block; padding: 1px 8px; border-radius: 6px; background: r
   .banner, .star-chip.ending, #hudLives.gain { animation: none; }
   .spinner { animation-duration: 3s; }
 }
+
+/* ---------- link back to the Game Hub ---------- */
+.hub-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; font-size: 16px; text-decoration: none; }
+.hub-link:hover { background: rgba(255,255,255,0.18); }
+.hub-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }

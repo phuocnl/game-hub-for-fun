@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, jump, setLane, moveLane, drainEvents, nextObstacle, OBSTACLES, CFG, LANES, laneX } from '../src/game.js';
-import { JumpDetector } from '../src/jump.js';
+import { createGame, step, jump, setLane, moveLane, drainEvents, nextObstacle, OBSTACLES, CFG, LANES, laneX } from '../../src/games/santa-dash/game.js';
+import { JumpDetector } from '../../src/games/santa-dash/jump.js';
 import { play } from './bot.js';
 
 const DT = 1 / 60;

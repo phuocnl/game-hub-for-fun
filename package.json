@@ -1,5 +1,5 @@
 {
-  "name": "santa-dash",
+  "name": "game-hub",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "prebuild": "node scripts/copy-wasm.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",
