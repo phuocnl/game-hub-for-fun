@@ -7,6 +7,7 @@ Bộ sưu tập game vận động chơi trên trình duyệt. Trang Hub liệt 
 | [Santa Dash](#santa-dash-) | Chạy vô tận 3D, 1–2 người | Nhảy, ngồi, nghiêng người · bàn phím · cảm ứng |
 | [Chém Trái Cây](#chém-trái-cây-) | Phản xạ, 1–2 người | Vung tay · chuột · cảm ứng |
 | [Tạo Dáng Qua Tường](#tạo-dáng-qua-tường-) | Vận động toàn thân, 1–2 người | Tạo dáng hai tay · bàn phím · cảm ứng |
+| [Trống Nhịp](#trống-nhịp-) | Nhịp điệu, 1–2 người | Đánh trống bằng tay · bàn phím · cảm ứng |
 
 ## Chạy
 
@@ -213,3 +214,57 @@ Các thông số nằm trong `CFG` ở [src/games/pose-wall/wall.js](src/games/p
 | `render.js` | Vẽ tường có lỗ hình người, người chơi, hiệu ứng vỡ tường, thẻ dáng bằng canvas |
 | `audio.js` | Âm thanh tổng hợp bằng Web Audio |
 | `main.js` | Màn hình, HUD, bàn phím / nút tay, camera, chế độ 2 người |
+
+# Trống Nhịp 🥁
+
+Bốn chiếc trống đặt quanh người chơi: hai trống trên (ngang đầu) và hai trống dưới (ngang hông), mỗi bên một cặp. Nốt nhạc hiện thành vòng tròn thu nhỏ dần về một trống. Đưa tay đánh trống đó đúng lúc vòng tròn chạm viền trống, theo nhịp bài nhạc.
+
+## Cách chơi
+
+| Bài | Nhịp | Số nốt | Đặc điểm |
+|---|---|---|---|
+| **Dễ** · Dạo Phố | 92 BPM | 78 | Chỉ nốt đúng phách, mỗi lúc một trống |
+| **Vừa** · Nhịp Sân Trường | 108 BPM | 116 | Có nốt giữa phách, đôi khi hai trống cùng lúc |
+| **Khó** · Lễ Hội Trống | 124 BPM | 195 | Dày nốt, nhiều lần đánh hai tay cùng lúc |
+
+Mỗi bài dài khoảng 1 phút, không có mạng. Hai ô nhịp đầu chỉ có nhạc; ô nhịp thứ hai đếm 3‑2‑1 trước nốt đầu tiên.
+
+- **Chấm điểm:** "Hoàn hảo" (300 điểm) nếu lệch không quá 0,07 giây, "Tốt" (100 điểm) nếu lệch không quá 0,15 giây. Với camera, hai mức này là 0,11 và 0,22 giây.
+- **Combo:** cứ 10 nốt liền tay thì nhân điểm thêm 1, tối đa ×4. Nốt bị trượt, hoặc đánh vào trống khi không có nốt nào gần, đều làm mất combo, nên gõ bừa tất cả các trống không có lợi.
+- **Hạng** theo độ chính xác (Hoàn hảo tính đủ, Tốt tính một nửa): S từ 95%, A từ 85%, B từ 70%, C từ 50%, còn lại D. Kỷ lục lưu riêng cho từng bài.
+- Các nốt và bản nhạc được tạo từ một seed cố định của mỗi bài, nên lần nào chơi cũng giống nhau. Nốt luôn cách nhau đủ để một tay kịp di chuyển.
+
+| Điều khiển | Đánh trống | Bắt đầu / chơi lại |
+|---|---|---|
+| Camera | Đưa tay vào trống. Muốn đánh lại cùng trống thì rút tay ra rồi đưa vào lại | Đưa hai tay vào hai trống trên và giữ khoảng 0,6 giây |
+| Bàn phím | `E` trên trái, `D` dưới trái, `I` trên phải, `K` dưới phải (phím trên = trống trên) | `Enter` |
+| Chuột / cảm ứng | Chạm vào trống | Chạm vào khoảng trống trên màn hình |
+
+Với camera: đứng cách camera khoảng 2 m. Trống được đặt theo vị trí và cỡ vai của bạn, rồi giữ cố định trong suốt bài. Nếu camera không thấy bạn hơn 1 giây, bài nhạc tạm dừng; khi bạn quay lại, nhạc lùi về một ô nhịp rồi chạy tiếp.
+
+Phím: `1` / `2` chọn số người chơi ở menu, `M` bật/tắt âm thanh, `Esc` về menu (ở menu thì về Hub).
+
+### 2 người đối kháng
+
+Hai người cùng đánh một bài, cùng các nốt, màn hình chia đôi. Ai nhiều điểm hơn thì thắng.
+
+- **Camera:** đứng cạnh nhau cách camera khoảng 2 m, người đứng nửa trái là người chơi 1. Mỗi người đưa hai tay vào hai trống trên của mình để báo sẵn sàng.
+- **Bàn phím:** người 1 dùng `Q` `A` `W` `S`, người 2 dùng `O` `L` `P` `;`. Màn hình cảm ứng thì mỗi người chạm trống ở nửa của mình.
+
+## Đồng bộ nhạc và độ trễ
+
+- Đồng hồ của bài nhạc là đồng hồ âm thanh của trình duyệt, nên nhạc và nốt không bị lệch nhau dù máy chậm. Nhạc được hẹn giờ trước 0,25 giây. Độ trễ của loa (`outputLatency`) được trừ đi, để nốt trên màn hình khớp với tiếng nghe thấy.
+- Cú đánh bằng camera được tính sớm hơn 0,12 giây (`cameraLatency`), vì hình camera tới chậm hơn thực tế.
+- Tay chỉ "đánh" khi đi vào trống. Muốn đánh lại, tay phải ra xa hơn viền trống 20%, để tay đặt sát viền không tự gõ liên tục.
+
+Các thông số nằm trong `CFG` và `SONGS` ở [src/games/rhythm-drums/drums.js](src/games/rhythm-drums/drums.js).
+
+## Cấu trúc (src/games/rhythm-drums/)
+
+| File | Vai trò |
+|---|---|
+| `drums.js` | Bài nhạc, tạo nốt, chấm điểm, combo, hạng, vị trí trống, nhận cú đánh bằng tay (thuần logic, có test) |
+| `music.js` | Phối nhạc nền của mỗi bài thành danh sách sự kiện có thời gian (thuần logic, có test) |
+| `audio.js` | Đồng hồ bài nhạc, hẹn giờ phát nhạc, tiếng 4 trống, bằng Web Audio |
+| `render.js` | Vẽ trống, vòng nốt, tay, chữ chấm điểm bằng canvas |
+| `main.js` | Màn hình, HUD, bàn phím / chạm, camera, chế độ 2 người |

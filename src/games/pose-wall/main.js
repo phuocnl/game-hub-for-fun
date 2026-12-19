@@ -48,6 +48,8 @@ const SCREENS = ['menu', 'loading', 'error', 'ready', 'paused', 'over', 'overVs'
 function setMode(m) {
   mode = m;
   for (const id of SCREENS) $(id).classList.toggle('hidden', id !== m);
+  // a focused button on a screen just hidden would swallow Enter; let keys go to the game
+  if (document.activeElement?.closest('.hidden')) document.activeElement.blur();
   const inGame = ['countdown', 'play', 'paused'].includes(m);
   $('hud').classList.toggle('hidden', !inGame || isVersus());
   $('hudVs').classList.toggle('hidden', !inGame || !isVersus());

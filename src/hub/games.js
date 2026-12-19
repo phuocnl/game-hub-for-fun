@@ -69,6 +69,31 @@ export const GAMES = [
         <g fill="none" stroke="#3dd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="58" r="15"/><path d="M148 82 L118 38 M172 82 L212 82"/></g>
       </svg>`,
   },
+  {
+    id: 'rhythm-drums',
+    title: 'Trống Nhịp',
+    blurb: 'Bốn chiếc trống quanh người bạn. Đưa tay đánh trống đúng nhịp nhạc, nối combo để nhân điểm. 3 bài từ dễ tới khó, có chế độ 2 người.',
+    genre: 'Nhịp điệu',
+    players: '1–2 người',
+    controls: ['camera', 'keyboard', 'touch'],
+    accent: '#ff4d9d',
+    scoreUnit: 'điểm',
+    records: [{ id: 'rhythm-drums-easy', label: 'Dễ' }, { id: 'rhythm-drums-medium', label: 'Vừa' }, { id: 'rhythm-drums-hard', label: 'Khó' }],
+    cover: `
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><radialGradient id="rd-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#3c1e5c"/><stop offset="1" stop-color="#120a22"/></radialGradient></defs>
+        <rect width="320" height="180" fill="url(#rd-bg)"/>
+        <g opacity=".22"><path d="M60 0 H90 L150 180 H0Z" fill="#ff4d6d"/><path d="M230 0 H260 L320 180 H170Z" fill="#4dd2ff"/></g>
+        <g stroke-width="6" fill="#f3eef9" fill-opacity=".3">
+          <circle cx="92" cy="58" r="30" stroke="#ffb020"/><circle cx="92" cy="132" r="30" stroke="#ff4d6d"/>
+          <circle cx="228" cy="58" r="30" stroke="#4dd2ff"/><circle cx="228" cy="132" r="30" stroke="#9b7bff"/>
+        </g>
+        <circle cx="228" cy="58" r="44" fill="none" stroke="#4dd2ff" stroke-width="4" opacity=".7"/>
+        <circle cx="92" cy="132" r="56" fill="none" stroke="#ff4d6d" stroke-width="3" opacity=".45"/>
+        <circle cx="228" cy="58" r="13" fill="#ffd84a" stroke="#fff" stroke-width="3"/>
+        <g fill="#fff" opacity=".85"><path d="M152 70 v-26 l14 -4 v26" stroke="#fff" stroke-width="4" fill="none"/><circle cx="148" cy="72" r="6"/><circle cx="162" cy="68" r="6"/></g>
+      </svg>`,
+  },
 ];
 
 export const CONTROL_LABELS = {

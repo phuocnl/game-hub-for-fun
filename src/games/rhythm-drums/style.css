@@ -1,0 +1,40 @@
+@import '../../shared/base.css';
+
+/* Trống Nhịp palette: night stage, purple and hot pink */
+:root {
+  --bg: #120a22;
+  --panel: rgba(18, 10, 34, 0.86);
+  --overlay: rgba(18, 10, 34, 0.8);
+  --overlay-dim: rgba(18, 10, 34, 0.6);
+  --menu-bg: linear-gradient(90deg, rgba(18,10,34,0.96) 0%, rgba(18,10,34,0.8) 48%, rgba(18,10,34,0.2) 85%);
+  --accent: #ff4d9d;
+  --accent-dark: #b8226a;
+  --accent-tint: rgba(255, 77, 157, 0.16);
+  --ink: #2a0717;
+  --soft: #e6def2;
+  --muted: #b3a6c9;
+}
+
+#stage { touch-action: none; }
+
+.song-seg button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.song-seg button small { font-size: 12px; font-weight: 600; opacity: 0.75; }
+
+.hud .chip.combo b { color: var(--gold); }
+.hud .chip .mult { font-size: 15px; font-weight: 800; color: var(--accent); margin-left: 6px; }
+
+.rank { font-size: 92px; font-weight: 800; line-height: 1; color: var(--gold); text-shadow: 0 6px 30px rgba(255, 216, 74, 0.35); }
+.rank.r-S { color: var(--gold); }
+.rank.r-A { color: #5cf08a; }
+.rank.r-B { color: #4dd2ff; }
+.rank.r-C, .rank.r-D { color: var(--muted); text-shadow: none; }
+.over-head { display: flex; align-items: center; gap: 24px; justify-content: center; }
+.over-head .tag { margin-bottom: 6px; }
+
+.stats.five { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 720px) { .stats.five { grid-template-columns: repeat(2, 1fr); } }
+
+/* the start panel sits low: the top pads, where the hands go to start, must stay clear */
+#ready { top: auto; bottom: 24px; width: min(640px, calc(100% - 340px)); }
+@media (max-width: 720px) { #ready { width: calc(100% - 32px); bottom: 96px; } }
+.stats b.counts { font-size: 22px; white-space: nowrap; line-height: 34px; }
