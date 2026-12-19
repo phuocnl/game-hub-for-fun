@@ -1,6 +1,14 @@
-// Turns MediaPipe pose landmarks into blade points in field units.
-// The webcam is drawn mirrored and scaled to cover the screen; hands are mapped through the same transform
-// so a blade appears exactly over the player's hand in the picture.
+// Bodies seen by the webcam, in game terms: where hands and joints are on screen, who is which player,
+// and whether players are still in view. Shared by the motion games; no DOM, so it is unit-tested.
+// The webcam is drawn mirrored and scaled to cover the screen; points are mapped through the same transform
+// so whatever a game draws at a hand appears exactly over that hand in the picture.
+
+// Pose landmark indices used by the games
+export const JOINT = {
+  nose: 0,
+  leftShoulder: 11, rightShoulder: 12, leftElbow: 13, rightElbow: 14, leftWrist: 15, rightWrist: 16,
+  leftHip: 23, rightHip: 24, leftKnee: 25, rightKnee: 26, leftAnkle: 27, rightAnkle: 28,
+};
 
 // Pose landmark indices: wrist, pinky knuckle, index knuckle, per side of the body.
 export const HAND_POINTS = {
@@ -18,6 +26,13 @@ export function mapToField(nx, ny, videoAspect, fieldW, fieldH) {
   if (videoAspect > screenAspect) { h = fieldH; w = fieldH * videoAspect; } else { w = fieldW; h = fieldW / videoAspect; }
   const ox = (fieldW - w) / 2, oy = (fieldH - h) / 2;
   return { x: ox + (1 - nx) * w, y: oy + ny * h };
+}
+
+/** One landmark in field units, or null when the camera can't see it well. */
+export function jointToField(landmarks, i, videoAspect, fieldW, fieldH) {
+  const p = landmarks?.[i];
+  if (!p || (p.visibility ?? 1) < MIN_VIS) return null;
+  return mapToField(p.x, p.y, videoAspect, fieldW, fieldH);
 }
 
 /** Center of a hand from its landmarks, or null when the camera can't see it well. */
@@ -93,5 +108,44 @@ export class HandTracker {
   /** Hands currently visible, for drawing cursors. */
   points() {
     return Object.entries(this.hands).filter(([, p]) => p).map(([hand, p]) => ({ hand, x: p.x, y: p.y }));
+  }
+}
+
+/**
+ * Notices when a player leaves the camera's view, so a game can pause, and when everyone is back.
+ * Feed it the players' bodies every camera frame (null for a player not seen).
+ */
+export class PresenceWatch {
+  constructor(players = 1, { lostAfter = 1, backAfter = 0.6 } = {}) {
+    this.lostAfter = lostAfter;   // seconds unseen before a player counts as gone
+    this.backAfter = backAfter;   // seconds seen again before play resumes
+    this.setPlayers(players);
+  }
+
+  setPlayers(n, t = 0) {
+    this.players = n;
+    this.lastSeen = Array(n).fill(t);
+    this.since = Array(n).fill(0);
+  }
+
+  /** Start counting from now, e.g. when a match starts, so time spent in menus does not count as gone. */
+  reset(t) { this.setPlayers(this.players, t); }
+
+  update(bodies, t) {
+    for (let i = 0; i < this.players; i++) {
+      if (bodies[i]) { this.lastSeen[i] = t; if (!this.since[i]) this.since[i] = t; } else this.since[i] = 0;
+    }
+  }
+
+  /** Index of a player who has been out of view too long, or -1. */
+  missing(t) {
+    for (let i = 0; i < this.players; i++) if (t - this.lastSeen[i] > this.lostAfter) return i;
+    return -1;
+  }
+
+  /** True once every player has been back in view long enough. */
+  allBack(t) {
+    for (let i = 0; i < this.players; i++) if (!this.since[i] || t - this.since[i] < this.backAfter) return false;
+    return true;
   }
 }

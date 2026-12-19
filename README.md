@@ -25,12 +25,26 @@ Camera chỉ hoạt động khi mở game qua `localhost` hoặc `https`.
 | `index.html`, `src/hub/` | Trang Hub. Danh sách game nằm trong `src/hub/games.js` |
 | `games/<id>/index.html` | Trang của từng game. Vite tự nhận mọi thư mục trong `games/` |
 | `src/games/<id>/` | Code của từng game |
-| `src/shared/pose.js` | Webcam và MediaPipe Pose Landmarker, dùng chung |
-| `src/shared/scores.js` | Kỷ lục mỗi game, lưu trong `localStorage` (`gamehub:<id>:best`) để Hub hiển thị |
-| `src/shared/paths.js` | Đường dẫn tới `public/` đúng từ mọi trang. Trang game khai báo `<meta name="hub-root" content="../../">` |
-| `tests/<id>/` | Test logic của từng game |
+| `tests/<id>/` | Test logic của từng game. `tests/shared/` là test của phần dùng chung |
 
-**Thêm game mới:** tạo `games/<id>/index.html` (có thẻ `hub-root`), viết code trong `src/games/<id>/`, rồi thêm một mục vào `src/hub/games.js`. Trong game, `Esc` ở màn hình chính quay về Hub.
+### Phần dùng chung (`src/shared/`)
+
+| File | Dùng để |
+|---|---|
+| `camera.js` | `startPoseCamera()`: mở webcam và tải model **một lần** cho cả trang, báo tiến trình; `cameraErrorText()` giải thích lỗi bằng lời dễ hiểu (chặn quyền, không có camera, không phải https…) |
+| `pose.js` | Webcam và MediaPipe Pose Landmarker ở mức thấp, vẽ khung xương. Chỉ được tải khi người chơi bật camera |
+| `body.js` | Đổi điểm khung xương ra tọa độ màn hình (đã lật như gương, khớp với hình camera phủ kín màn hình), theo dõi hai tay (`HandTracker`), chọn người gần camera nhất, chia 2 người theo nửa khung hình (`assignPlayers`), phát hiện người chơi rời khung hình để tạm dừng (`PresenceWatch`). Thuần logic, có test |
+| `synth.js` | Âm thanh tổng hợp bằng Web Audio: âm lượng chung, nhớ trạng thái tắt tiếng, `tone()` và `noise()` để tạo hiệu ứng và nhạc |
+| `ui.js` | Nút tắt tiếng + phím `M` (`bindMute`), chữ lớn giữa màn hình (`showBanner`), định dạng số và đồng hồ |
+| `base.css` | Giao diện chung: menu, nút, màn hình chờ/lỗi, HUD, bảng kết quả, phần 2 người. Mỗi game tự đặt bảng màu bằng biến CSS (`--accent`, `--bg`, `--p1`, `--p2`…) |
+| `scores.js` | Kỷ lục mỗi game, lưu trong `localStorage` (`gamehub:<id>:best`) để Hub hiển thị |
+| `paths.js` | Đường dẫn tới `public/` đúng từ mọi trang. Trang game khai báo `<meta name="hub-root" content="../../">` |
+
+**Thêm game mới:**
+1. Tạo `games/<id>/index.html` (có thẻ `hub-root`) và `src/games/<id>/`. CSS của game bắt đầu bằng `@import '../../shared/base.css';` rồi đặt bảng màu riêng (xem `src/games/fruit-slice/style.css`).
+2. Dùng `startPoseCamera` + `body.js` cho camera, `createSynth` cho âm thanh, `bindMute` cho nút tắt tiếng.
+3. Viết luật chơi thành file thuần logic có test trong `tests/<id>/`.
+4. Thêm một mục vào `src/hub/games.js`. Trong game, `Esc` ở màn hình chính quay về Hub.
 
 ---
 
@@ -95,7 +109,7 @@ Các ngưỡng nằm trong `DEFAULTS` ở [src/games/santa-dash/jump.js](src/gam
 | `game.js` | Luật chơi: vật lý, sinh vật cản, va chạm, điểm, luật đối kháng (thuần logic, có test) |
 | `world.js` | Cảnh 3D bằng three.js, dựng từ hình khối cơ bản |
 | `src/shared/pose.js` | Webcam, MediaPipe, vẽ khung xương (dùng chung với các game khác) |
-| `audio.js` | Hiệu ứng âm thanh và nhạc Jingle Bells tổng hợp bằng Web Audio |
+| `audio.js` | Hiệu ứng âm thanh và nhạc Jingle Bells, dựng trên `src/shared/synth.js` |
 | `main.js` | Chuyển màn hình, HUD, điều khiển |
 
 Model nhận diện nằm sẵn trong `public/models/`. File wasm của MediaPipe được tự động chép vào `public/mediapipe/` mỗi khi chạy `dev` hoặc `build`, nên game chạy được cả khi không có mạng.
@@ -152,7 +166,6 @@ Kích thước trái cây chỉnh bằng `fruitScale` (hiện là 1,5). Các th�
 | File | Vai trò |
 |---|---|
 | `slice.js` | Luật chơi: ném trái cây, vật lý, chém, combo, điểm, mạng, người thắng khi đối kháng (thuần logic, có test) |
-| `hands.js` | Từ điểm khung xương ra vị trí tay trên màn hình, làm mượt, chia hai người theo nửa khung hình (thuần logic, có test) |
 | `render.js` | Vẽ trái cây, nửa trái bị chém, nước ép, vệt kiếm bằng canvas |
 | `audio.js` | Âm thanh tổng hợp bằng Web Audio |
 | `main.js` | Màn hình, HUD, chuột / cảm ứng, camera |

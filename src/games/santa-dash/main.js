@@ -5,6 +5,8 @@ import { JumpDetector, assignPoses } from './jump.js';
 import * as audio from './audio.js';
 import { getBest, submitScore } from '../../shared/scores.js';
 import { HUB_URL } from '../../shared/paths.js';
+import { startPoseCamera, cameraErrorText, LOADING_TEXT } from '../../shared/camera.js';
+import { renderMuteButton } from '../../shared/ui.js';
 
 const GAME_ID = 'santa-dash';
 const $ = (id) => document.getElementById(id);
@@ -98,41 +100,23 @@ function renderPlayersChoice() {
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.remove('hidden'); }
 function hideToast() { $('toast').classList.add('hidden'); }
 
-function renderMute() {
-  const m = audio.isMuted();
-  $('muteBtn').innerHTML = m
-    ? '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-    : '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-}
+const renderMute = () => renderMuteButton($('muteBtn'), audio.isMuted(), 24);
 
 // ---------------- camera flow ----------------
-
-const ERRORS = {
-  denied: 'Bạn đã chặn quyền dùng camera. Bấm vào biểu tượng camera trên thanh địa chỉ để cho phép, rồi bấm “Thử lại”.',
-  unsupported: 'Trình duyệt này không mở được camera. Hãy dùng Chrome hoặc Edge bản mới, và mở game qua https hoặc localhost.',
-  unavailable: 'Không tìm thấy camera, hoặc camera đang được ứng dụng khác sử dụng.',
-  model: 'Không tải được bộ nhận diện cơ thể. Hãy kiểm tra kết nối rồi thử lại.',
-};
 
 async function startCamera() {
   audio.initAudio();
   input = 'camera';
   setMode('loading');
-  $('loadingText').textContent = 'Đang mở camera…';
   try {
-    if (!cam) {
-      const pose = await import('../../shared/pose.js');
-      await pose.openCamera($('video'));
-      $('loadingText').textContent = 'Đang tải bộ nhận diện cơ thể…';
-      let landmarker;
-      try { landmarker = await pose.createLandmarker(); } catch (e) { throw Object.assign(e, { code: 'model' }); }
-      cam = { pose, landmarker };
-      cam.stop = pose.trackPose($('video'), landmarker, onPose);
-    }
+    cam ??= await startPoseCamera({
+      video: $('video'), numPoses: 2, onPose,
+      onStep: (s) => { $('loadingText').textContent = LOADING_TEXT[s]; },
+    });
     startCalibration();
   } catch (e) {
     console.error(e);
-    $('errorText').textContent = ERRORS[e.code] || ERRORS.unavailable;
+    $('errorText').textContent = cameraErrorText(e);
     setMode('error');
   }
 }

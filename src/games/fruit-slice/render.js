@@ -1,5 +1,5 @@
 // Canvas drawing for Chém Trái Cây. Everything is drawn in field units (height 1000), scaled to the canvas.
-import { mapToField } from './hands.js';
+import { mapToField } from '../../shared/body.js';
 
 const TAU = Math.PI * 2;
 

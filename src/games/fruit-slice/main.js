@@ -1,12 +1,13 @@
 import { createGame, step, slash, endHand, drainEvents, setField, timeLeft, segDist, versusWinner, CFG } from './slice.js';
-import { HandTracker, mainBody, assignPlayers } from './hands.js';
+import { HandTracker, mainBody, assignPlayers, PresenceWatch } from '../../shared/body.js';
 import { Renderer, handColor } from './render.js';
 import * as audio from './audio.js';
 import { getBest, submitScore } from '../../shared/scores.js';
 import { HUB_URL } from '../../shared/paths.js';
+import { startPoseCamera, cameraErrorText, LOADING_TEXT } from '../../shared/camera.js';
+import { bindMute, showBanner, clock, fmt } from '../../shared/ui.js';
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => Math.floor(n).toLocaleString('vi-VN');
 const SCORE_ID = { timed: 'fruit-slice', classic: 'fruit-slice-classic' };
 const PAD = { camera: 34, pointer: 14 }; // camera hands are less precise: forgive more
 const OVER_GRACE = 1.2;                   // seconds before the result screen's targets can be cut
@@ -33,8 +34,8 @@ let readyFlags = [false, false];
 let countdownEnd = 0, lastCount = 0;
 let overAt = 0;
 let lastTick = 0;
-let camera = null;          // { stop } once the camera runs
-const lastSeen = [0, 0], visibleSince = [0, 0]; // per player, seconds on the camera clock
+let camera = null;          // set once the camera runs
+const presence = new PresenceWatch(1); // pauses camera play when a player walks out of view
 let pausedBy = null;        // 'camera' | 'hidden'
 
 // Blade ids are "<player>:<source>"; in versus every blade takes its player's colour.
@@ -136,6 +137,7 @@ function startGame() {
   const seed = Math.floor(Math.random() * 2 ** 31);
   const m = isVersus() ? 'timed' : gameMode;
   games = Array.from({ length: players }, () => createGame({ mode: m, fieldW: halfW(), pad: PAD[input], seed }));
+  presence.setPlayers(players, performance.now() / 1000); // camera time counts from the start of the match
   targets = [];
   lastTick = 0;
   renderer.clearEffects();
@@ -193,15 +195,7 @@ function showVersusResult(hint) {
 
 function quitToMenu() { setMode('menu'); }
 
-function banner(text) {
-  const b = $('banner');
-  b.textContent = text;
-  b.classList.remove('hidden', 'show');
-  void b.offsetWidth;
-  b.classList.add('show');
-}
-
-const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+const banner = (text) => showBanner($('banner'), text);
 
 function renderHud() {
   const s = Math.ceil(timeLeft(games[0]));
@@ -322,40 +316,25 @@ async function startCamera() {
   input = 'camera';
   audio.initAudio();
   if (camera) { setMode('ready'); return; }
-  if (!window.isSecureContext) { showError('Camera chỉ hoạt động khi mở game qua https hoặc localhost.'); return; }
   setMode('loading');
-  $('loadingText').textContent = 'Đang mở camera…';
   try {
-    const pose = await import('../../shared/pose.js');
-    await pose.openCamera(video);
-    $('loadingText').textContent = 'Đang tải bộ nhận diện cử động…';
-    let landmarker;
-    try { landmarker = await pose.createLandmarker({ numPoses: 2 }); } catch (e) { throw Object.assign(e, { code: 'model' }); }
-    const stop = pose.trackPose(video, landmarker, onPose);
-    camera = { stop };
-    lastSeen[0] = lastSeen[1] = performance.now() / 1000;
+    camera = await startPoseCamera({
+      video, numPoses: 2, onPose,
+      onStep: (s) => { $('loadingText').textContent = LOADING_TEXT[s]; },
+    });
     if (mode === 'loading') setMode('ready');
   } catch (e) {
     console.warn(e);
-    const msg = {
-      denied: 'Bạn đã chặn quyền dùng camera. Hãy bấm vào biểu tượng ổ khóa trên thanh địa chỉ, cho phép camera rồi thử lại.',
-      unavailable: 'Không tìm thấy camera, hoặc camera đang được ứng dụng khác dùng.',
-      unsupported: 'Trình duyệt này không hỗ trợ camera. Hãy thử Chrome, Edge hoặc Safari bản mới.',
-      model: 'Không tải được bộ nhận diện cử động. Hãy tải lại trang.',
-    }[e.code] ?? 'Đã có lỗi khi mở camera. Hãy thử lại.';
-    showError(msg);
+    $('errorText').textContent = cameraErrorText(e);
+    setMode('error');
   }
-}
-
-function showError(text) {
-  $('errorText').textContent = text;
-  setMode('error');
 }
 
 function onPose(poses, tsMs) {
   const t = tsMs / 1000;
   const bodies = isVersus() ? assignPlayers(poses) : [mainBody(poses)];
-  bodies.forEach((b, i) => { if (b) { lastSeen[i] = t; visibleSince[i] ||= t; } else visibleSince[i] = 0; });
+  if (presence.players !== bodies.length) presence.setPlayers(bodies.length, t);
+  presence.update(bodies, t);
   if (input !== 'camera') return;
   const aspect = video.videoWidth / video.videoHeight || 4 / 3;
   const now = performance.now() / 1000;
@@ -370,9 +349,9 @@ function onPose(poses, tsMs) {
   updateReadyState();
 
   // Pause when a player walks out of view, resume shortly after everyone is back.
-  const missing = bodies.findIndex((b, i) => !b && t - lastSeen[i] > 1);
+  const missing = presence.missing(t);
   if ((mode === 'play' || mode === 'countdown') && missing >= 0) pause('camera', missing);
-  else if (mode === 'paused' && pausedBy === 'camera' && bodies.every((b, i) => b && t - visibleSince[i] > 0.6)) resume();
+  else if (mode === 'paused' && pausedBy === 'camera' && presence.allBack(t)) resume();
 }
 
 function pause(by, who = 0) {
@@ -417,17 +396,10 @@ $('btnVsAgain').addEventListener('click', startGame);
 $('btnVsMenu').addEventListener('click', quitToMenu);
 $('exitBtn').addEventListener('click', quitToMenu);
 
-function renderMute() {
-  const m = audio.isMuted();
-  $('muteBtn').setAttribute('aria-pressed', String(m));
-  $('muteBtn').innerHTML = m
-    ? '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-    : '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-}
-$('muteBtn').addEventListener('click', () => { audio.toggleMute(); renderMute(); });
+bindMute($('muteBtn'), audio.synth); // button and M key
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyM') { audio.toggleMute(); renderMute(); return; }
+  if (e.code === 'KeyM') return;
   if (mode === 'paused' && pausedBy === 'hidden') { resume(); return; }
   if (e.code === 'Escape') {
     if (mode === 'menu') location.href = HUB_URL;
@@ -492,6 +464,5 @@ function frame(nowMs) {
   requestAnimationFrame(frame);
 }
 
-renderMute();
 setMode('menu');
 requestAnimationFrame(frame);

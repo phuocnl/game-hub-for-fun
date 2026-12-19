@@ -1,60 +1,21 @@
-// Tiny Web Audio synth: sound effects and a looping "Jingle Bells" (public-domain melody).
-let ctx = null;
-let master = null;
+// Santa Dash sound effects and a looping "Jingle Bells" (public-domain melody), on the shared synth.
+import { createSynth, note } from '../../shared/synth.js';
+
+const synth = createSynth({ muteKey: 'santa-dash-muted', volume: 0.8 });
 let musicGain = null;
 let musicTimer = null;
-let muted = localStorage.getItem('santa-dash-muted') === '1';
 
 export function initAudio() {
-  if (ctx) { ctx.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  ctx = new AC();
-  master = ctx.createGain();
-  master.gain.value = muted ? 0 : 0.8;
-  master.connect(ctx.destination);
-  musicGain = ctx.createGain();
-  musicGain.gain.value = 0.16;
-  musicGain.connect(master);
+  synth.init();
+  if (synth.ctx && !musicGain) musicGain = synth.bus(0.16);
 }
+export const isMuted = () => synth.isMuted();
+export const toggleMute = () => synth.toggleMute();
 
-export function isMuted() { return muted; }
-
-export function toggleMute() {
-  muted = !muted;
-  localStorage.setItem('santa-dash-muted', muted ? '1' : '0');
-  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02);
-  return muted;
-}
-
-function tone(freq, start, dur, { type = 'sine', vol = 0.3, slideTo, out = master } = {}) {
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, start);
-  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
-  g.gain.setValueAtTime(0.0001, start);
-  g.gain.exponentialRampToValueAtTime(vol, start + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  o.connect(g).connect(out);
-  o.start(start);
-  o.stop(start + dur + 0.02);
-}
-
-function noise(start, dur, { vol = 0.3, filter = 'lowpass', freq = 400 } = {}) {
-  const len = Math.floor(ctx.sampleRate * dur);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-  const f = ctx.createBiquadFilter();
-  f.type = filter; f.frequency.value = freq;
-  const g = ctx.createGain();
-  g.gain.value = vol;
-  src.connect(f).connect(g).connect(master);
-  src.start(start);
-}
+const tone = (...a) => synth.tone(...a);
+// Santa's noise bursts start at full level and fade out linearly
+const noise = (start, dur, { vol = 0.3, filter = 'lowpass', freq = 400 } = {}) =>
+  synth.noise(start, dur, { vol, filter, freq, q: 1, decay: 'linear' });
 
 const bell = (t, f, vol = 0.12) => {
   tone(f, t, 0.5, { vol });
@@ -62,8 +23,8 @@ const bell = (t, f, vol = 0.12) => {
 };
 
 export function sfx(name) {
-  if (!ctx || muted) return;
-  const t = ctx.currentTime;
+  if (!synth.ready()) return;
+  const t = synth.now();
   switch (name) {
     case 'jump':
       tone(380, t, 0.18, { type: 'triangle', vol: 0.25, slideTo: 900 });
@@ -130,8 +91,9 @@ const SONG = [
 const BASS = [N.C, N.C, N.F, N.G]; // one root per bar, cycles
 
 export function startMusic(tempo = 1) {
-  if (!ctx) return;
+  if (!synth.ctx) return;
   stopMusic();
+  const ctx = synth.ctx;
   const beat = 60 / (150 * tempo);
   let i = 0;
   let next = ctx.currentTime + 0.1;
@@ -140,12 +102,10 @@ export function startMusic(tempo = 1) {
   const schedule = () => {
     while (next < ctx.currentTime + 0.3) {
       const [semi, beats] = SONG[i];
-      const f = 523.25 * Math.pow(2, semi / 12);
-      tone(f, next, beats * beat * 0.9, { type: 'triangle', vol: 0.5, out: musicGain });
+      tone(note(semi), next, beats * beat * 0.9, { type: 'triangle', vol: 0.5, out: musicGain });
       // Simple bass + sleigh-bell pulse on each bar start
       if (beatInBar === 0) {
-        const root = 130.81 * Math.pow(2, BASS[bar % BASS.length] / 12);
-        tone(root, next, beat * 3.5, { type: 'sine', vol: 0.5, out: musicGain });
+        tone(note(BASS[bar % BASS.length], 130.81), next, beat * 3.5, { type: 'sine', vol: 0.5, out: musicGain });
       }
       beatInBar += beats;
       while (beatInBar >= 4) { beatInBar -= 4; bar++; }

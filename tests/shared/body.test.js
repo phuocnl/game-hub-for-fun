@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapToField, handCenter, mainBody, HandTracker, HAND_POINTS } from '../../src/games/fruit-slice/hands.js';
+import { mapToField, handCenter, mainBody, HandTracker, HAND_POINTS } from '../../src/shared/body.js';
 import { createGame, slash, TYPES } from '../../src/games/fruit-slice/slice.js';
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
@@ -89,4 +89,45 @@ test('a hand that disappears and comes back far away does not slash across the s
   assert.equal(tr.update(lm({ 15: { visibility: 0 }, 17: { visibility: 0 }, 19: { visibility: 0 } }), 0.03, 4 / 3, 1777, 1000).length, 0);
   assert.equal(tr.update(withRight(0.8, 0.5), 0.06, 4 / 3, 1777, 1000).length, 0, 'fresh trail after losing the hand');
   assert.equal(tr.update(withRight(0.8, 0.5), 0.5, 4 / 3, 1777, 1000).length, 0, 'fresh trail after a long gap');
+});
+
+// ---- jointToField ----
+import { jointToField, PresenceWatch } from '../../src/shared/body.js';
+
+test('a joint maps like any other point, and a hidden joint gives null', () => {
+  const pts = lm({ 0: { x: 0.25, y: 0.5 } });
+  const p = jointToField(pts, 0, 4 / 3, 4000 / 3, 1000);
+  close(p.x, 1000, 1e-6); close(p.y, 500, 1e-6);
+  assert.equal(jointToField(pts, 15, 4 / 3, 1333, 1000), null, 'hands start hidden in lm()');
+  assert.equal(jointToField(null, 0, 4 / 3, 1333, 1000), null);
+});
+
+// ---- PresenceWatch ----
+test('a player out of view for more than a second is missing; a short blink is not', () => {
+  const w = new PresenceWatch(1);
+  w.reset(10);
+  w.update([{}], 10);
+  w.update([null], 10.5);
+  assert.equal(w.missing(10.5), -1);
+  w.update([null], 11.2);
+  assert.equal(w.missing(11.2), 0);
+});
+
+test('play resumes only after every player has been back for a moment', () => {
+  const w = new PresenceWatch(2);
+  w.reset(0);
+  w.update([{}, null], 3);
+  assert.equal(w.missing(3), 1, 'player 2 never showed up');
+  w.update([{}, {}], 3.1);
+  assert.equal(w.allBack(3.3), false, 'not yet: back for only 0.2 s');
+  w.update([{}, {}], 3.8);
+  assert.equal(w.allBack(3.8), true);
+  w.update([{}, null], 3.9);
+  assert.equal(w.allBack(3.9), false, 'leaving again resets the wait');
+});
+
+test('reset starts the clock fresh, so menu time does not count as gone', () => {
+  const w = new PresenceWatch(1);
+  w.reset(100);
+  assert.equal(w.missing(100.5), -1);
 });

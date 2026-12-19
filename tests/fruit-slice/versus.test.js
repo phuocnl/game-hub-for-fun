@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, slash, drainEvents, versusWinner, CFG } from '../../src/games/fruit-slice/slice.js';
-import { assignPlayers } from '../../src/games/fruit-slice/hands.js';
+import { assignPlayers } from '../../src/shared/body.js';
 
 const DT = 1 / 60;
 
