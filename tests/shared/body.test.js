@@ -39,10 +39,10 @@ const lm = (over = {}) => {
 
 test('hand center needs two visible points of the hand', () => {
   const pts = lm({ 15: { x: 0.7, y: 0.3 }, 17: { x: 0.72, y: 0.28 }, 19: { x: 0.71, y: 0.26, visibility: 0.1 } });
-  const c = handCenter(pts, HAND_POINTS.screenRight);
+  const c = handCenter(pts, HAND_POINTS.a);
   close(c.x, 0.71); close(c.y, 0.29);
   const hidden = lm({ 15: { visibility: 0.9 }, 17: { visibility: 0.1 }, 19: { visibility: 0.1 } });
-  assert.equal(handCenter(hidden, HAND_POINTS.screenRight), null);
+  assert.equal(handCenter(hidden, HAND_POINTS.a), null);
 });
 
 test('main body is the one with the widest shoulders', () => {
@@ -92,7 +92,7 @@ test('a hand that disappears and comes back far away does not slash across the s
 });
 
 // ---- jointToField ----
-import { jointToField, PresenceWatch } from '../../src/shared/body.js';
+import { jointToField, PresenceWatch, screenHands } from '../../src/shared/body.js';
 
 test('a joint maps like any other point, and a hidden joint gives null', () => {
   const pts = lm({ 0: { x: 0.25, y: 0.5 } });
@@ -130,4 +130,20 @@ test('reset starts the clock fresh, so menu time does not count as gone', () => 
   const w = new PresenceWatch(1);
   w.reset(100);
   assert.equal(w.missing(100.5), -1);
+});
+
+test('hand sides follow where the shoulders appear on the mirrored screen, not landmark labels', () => {
+  // shoulder 11 at raw x 0.6 shows at screen x 0.4: its hand family (15, 17, 19) is on the left
+  assert.deepEqual(screenHands(lm({ 11: { x: 0.6, y: 0.4 }, 12: { x: 0.4, y: 0.4 } })).screenLeft, HAND_POINTS.a);
+  // the same person with labels swapped
+  assert.deepEqual(screenHands(lm({ 11: { x: 0.4, y: 0.4 }, 12: { x: 0.6, y: 0.4 } })).screenLeft, HAND_POINTS.b);
+});
+
+test('the tracker names a hand by its screen side', () => {
+  const tr = new HandTracker();
+  const pts = lm({ 11: { x: 0.6, y: 0.4 }, 12: { x: 0.4, y: 0.4 }, 15: { x: 0.8, y: 0.5 }, 17: { x: 0.8, y: 0.5 }, 19: { x: 0.8, y: 0.5 } });
+  tr.update(pts, 0, 4 / 3, 1333, 1000);
+  const [p] = tr.points();
+  assert.equal(p.hand, 'screenLeft');
+  assert.ok(p.x < 1333 / 2, 'and it is drawn on the left');
 });

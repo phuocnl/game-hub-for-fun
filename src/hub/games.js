@@ -46,6 +46,29 @@ export const GAMES = [
         <path d="M20 160 Q150 60 300 20" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none" opacity=".18"/>
       </svg>`,
   },
+  {
+    id: 'pose-wall',
+    title: 'Tạo Dáng Qua Tường',
+    blurb: 'Bức tường có lỗ hình người đang lao tới. Giơ tay đúng dáng và giữ yên để chui qua. Có chế độ 2 người đối kháng.',
+    genre: 'Vận động toàn thân',
+    players: '1–2 người',
+    controls: ['camera', 'keyboard', 'touch'],
+    accent: '#3dd6c6',
+    scoreUnit: 'điểm',
+    cover: `
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="pw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a2b"/><stop offset="1" stop-color="#22385c"/></linearGradient>
+          <pattern id="pw-brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#d9663b"/><path d="M0 19.5 H40 M20 0 V10 M0 10 H40 M0 10 V20 M40 10 V20" stroke="#9c4224" stroke-width="2"/></pattern>
+          <mask id="pw-hole"><rect width="320" height="180" fill="#fff"/>
+            <g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="58" r="15"/><path d="M146 78 H174 V138 H146Z"/><path d="M148 82 L118 38 M172 82 L212 82" stroke-width="16" fill="none"/><path d="M150 136 L144 172 M170 136 L176 172" stroke-width="16" fill="none"/></g>
+          </mask>
+        </defs>
+        <rect width="320" height="180" fill="url(#pw-bg)"/>
+        <rect x="40" y="12" width="240" height="168" fill="url(#pw-brick)" mask="url(#pw-hole)"/>
+        <g fill="none" stroke="#3dd6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="58" r="15"/><path d="M148 82 L118 38 M172 82 L212 82"/></g>
+      </svg>`,
+  },
 ];
 
 export const CONTROL_LABELS = {

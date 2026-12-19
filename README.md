@@ -6,6 +6,7 @@ Bộ sưu tập game vận động chơi trên trình duyệt. Trang Hub liệt 
 |---|---|---|
 | [Santa Dash](#santa-dash-) | Chạy vô tận 3D, 1–2 người | Nhảy, ngồi, nghiêng người · bàn phím · cảm ứng |
 | [Chém Trái Cây](#chém-trái-cây-) | Phản xạ, 1–2 người | Vung tay · chuột · cảm ứng |
+| [Tạo Dáng Qua Tường](#tạo-dáng-qua-tường-) | Vận động toàn thân, 1–2 người | Tạo dáng hai tay · bàn phím · cảm ứng |
 
 ## Chạy
 
@@ -169,3 +170,46 @@ Kích thước trái cây chỉnh bằng `fruitScale` (hiện là 1,5). Các th�
 | `render.js` | Vẽ trái cây, nửa trái bị chém, nước ép, vệt kiếm bằng canvas |
 | `audio.js` | Âm thanh tổng hợp bằng Web Audio |
 | `main.js` | Màn hình, HUD, chuột / cảm ứng, camera |
+
+# Tạo Dáng Qua Tường 🧱
+
+Một bức tường gạch có lỗ hình người lao tới từ phía sau bạn. Tạo đúng dáng hai tay như cái lỗ và giữ yên trước khi tường tới để chui qua.
+
+## Cách chơi
+
+- Mỗi tay có 3 tư thế: **giơ lên**, **dang ngang**, **buông xuống**. Có 8 dáng: Chữ Y, Chữ T, Giơ tay trái, Giơ tay phải, Dang tay trái, Dang tay phải, Cờ hiệu trái, Cờ hiệu phải. Hai bức tường liền nhau không bao giờ cùng dáng.
+- Thẻ ở trên cùng cho biết dáng cần tạo và thanh thời gian. Tay nào đúng thì chuyển màu xanh.
+- **Qua tường:** đúng dáng liên tục ít nhất 0,25 giây ngay lúc tường tới. **Hoàn hảo:** giữ đúng dáng từ 1 giây trở lên.
+- **Điểm:** 100 điểm mỗi tường, +10 cho mỗi tường trong chuỗi qua liên tiếp trước đó, +50 nếu hoàn hảo.
+- **1 người:** 3 mạng, mỗi lần đâm vào tường mất 1 mạng. Tường đầu tiên tới sau 4,6 giây, mỗi tường sau nhanh hơn 0,14 giây, nhanh nhất 2,2 giây.
+
+| Điều khiển | Tạo dáng | Bắt đầu / chơi lại |
+|---|---|---|
+| Camera | Giơ tay thật | Giơ hai tay lên cao (chữ Y) và giữ 1 giây |
+| Bàn phím | Tay trái: `W` lên, `A` ngang, `S` xuống · Tay phải: `↑` lên, `→` ngang, `↓` xuống | `Enter` |
+| Chuột / cảm ứng | Các nút "Tay trái" / "Tay phải" hai bên màn hình | Chạm vào màn hình, hoặc nút "Chơi lại" |
+
+Với camera: đứng cách camera khoảng 2 m để camera thấy đầu, vai và hai tay khi giơ lên cao. Lỗ trên tường đi theo vị trí và cỡ người của bạn trong hình. Nếu camera không thấy bạn hơn 1 giây, game tạm dừng, rồi đếm ngược 3‑2‑1 khi bạn quay lại.
+
+Phím: `1` / `2` chọn số người chơi ở menu, `M` bật/tắt âm thanh, `Esc` về menu (ở menu thì về Hub). Mỗi bức tường mới được đọc cho trình đọc màn hình.
+
+### 2 người đối kháng
+
+Chọn **2 người đối kháng** (cần camera). Hai người đứng cạnh nhau trước một camera, màn hình chia đôi; người đứng nửa trái là người chơi 1. Cả hai gặp **cùng 15 bức tường giống hệt nhau, cùng lúc**. Không có mạng: đâm vào tường chỉ mất chuỗi. Ai nhiều điểm hơn thì thắng. Mỗi người giơ chữ Y 1 giây để báo sẵn sàng.
+
+## Nhận diện dáng
+
+- Dùng chung model MediaPipe Pose (bản lite). Mỗi tay được xếp loại theo góc từ vai tới cổ tay (nếu không thấy cổ tay thì dùng khuỷu tay): giơ lên từ 45° tới 135°, dang ngang trong khoảng ±28°, buông xuống từ −50° tới −130°. Góc nằm giữa các khoảng này là "chưa rõ" và không khớp dáng nào.
+- Tay trái/phải được xác định theo vị trí trên màn hình (hình đã lật như gương), nên "tay trái" luôn là tay ở bên trái màn hình.
+- Mỗi tay chỉ đổi tư thế khi tư thế mới đã thấy liên tục 0,12 giây (`PoseFilter`), nên một khung hình nhận sai không làm đứt lúc giữ dáng. Bù độ trễ của camera: đúng dáng trong 0,2 giây trước khi tường tới vẫn được tính.
+
+Các thông số nằm trong `CFG` ở [src/games/pose-wall/wall.js](src/games/pose-wall/wall.js).
+
+## Cấu trúc (src/games/pose-wall/)
+
+| File | Vai trò |
+|---|---|
+| `wall.js` | Luật chơi: dáng, xếp loại tay từ điểm cơ thể, tường, chấm qua/đâm, điểm, mạng, bộ lọc dáng (thuần logic, có test) |
+| `render.js` | Vẽ tường có lỗ hình người, người chơi, hiệu ứng vỡ tường, thẻ dáng bằng canvas |
+| `audio.js` | Âm thanh tổng hợp bằng Web Audio |
+| `main.js` | Màn hình, HUD, bàn phím / nút tay, camera, chế độ 2 người |

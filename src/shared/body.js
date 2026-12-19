@@ -11,13 +11,22 @@ export const JOINT = {
 };
 
 // Pose landmark indices: wrist, pinky knuckle, index knuckle, per side of the body.
+// The two hands' landmarks (wrist, pinky knuckle, index knuckle) for each family of indices.
 export const HAND_POINTS = {
-  // Body's left hand shows on the right of the mirrored picture and the other way round;
-  // labels here follow the screen so players see "left" where they expect it.
-  screenRight: [15, 17, 19],
-  screenLeft: [16, 18, 20],
+  a: [15, 17, 19], // shoulder 11's side
+  b: [16, 18, 20], // shoulder 12's side
 };
 const MIN_VIS = 0.5;
+
+/**
+ * Which hand shows on which side of the mirrored screen, decided by where the shoulders appear rather than
+ * by MediaPipe's left/right labels: { screenLeft: ids, screenRight: ids }.
+ */
+export function screenHands(landmarks) {
+  const a = landmarks?.[11], b = landmarks?.[12];
+  const aOnLeft = !a || !b || (1 - a.x) <= (1 - b.x);
+  return aOnLeft ? { screenLeft: HAND_POINTS.a, screenRight: HAND_POINTS.b } : { screenLeft: HAND_POINTS.b, screenRight: HAND_POINTS.a };
+}
 
 /** Where a raw normalized video point (nx, ny) lands in a field of fieldW × fieldH after mirror + cover fit. */
 export function mapToField(nx, ny, videoAspect, fieldW, fieldH) {
@@ -91,8 +100,9 @@ export class HandTracker {
   /** landmarks: one body or null. t in seconds. Returns [{ hand, x0, y0, x1, y1, dt }] and current points. */
   update(landmarks, t, videoAspect, fieldW, fieldH) {
     const moves = [];
-    for (const side of Object.keys(HAND_POINTS)) {
-      const c = landmarks ? handCenter(landmarks, HAND_POINTS[side]) : null;
+    const sides = screenHands(landmarks);
+    for (const side of ['screenLeft', 'screenRight']) {
+      const c = landmarks ? handCenter(landmarks, sides[side]) : null;
       const prev = this.hands[side];
       if (!c) { this.hands[side] = null; continue; }
       const raw = mapToField(c.x, c.y, videoAspect, fieldW, fieldH);
