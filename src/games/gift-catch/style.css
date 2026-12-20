@@ -1,0 +1,26 @@
+@import '../../shared/base.css';
+
+/* Bắt Quà Rơi palette: purple Christmas night, gift red and gold */
+:root {
+  --bg: #1a0f33;
+  --panel: rgba(24, 12, 40, 0.86);
+  --overlay: rgba(24, 12, 40, 0.8);
+  --overlay-dim: rgba(24, 12, 40, 0.6);
+  --menu-bg: linear-gradient(90deg, rgba(26,15,51,0.96) 0%, rgba(26,15,51,0.8) 48%, rgba(26,15,51,0.2) 85%);
+  --accent: #ff6b5e;
+  --accent-dark: #c23b30;
+  --accent-tint: rgba(255, 107, 94, 0.16);
+  --ink: #2a0905;
+  --soft: #e6dcf2;
+  --muted: #b3a4c9;
+}
+
+#stage { cursor: default; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--soft); font-size: 15px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+
+.hud .chip.combo b { color: var(--gold); }
+.chip.star { border: 2px solid var(--gold); }
+.chip.star b { color: var(--gold); }
+.chip.star .bar { height: 5px; border-radius: 3px; background: var(--gold); margin-top: 4px; transition: width 0.1s linear; }

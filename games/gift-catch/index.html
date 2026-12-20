@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="hub-root" content="../../">
+  <title>Bắt Quà Rơi – Bước qua lại để hứng quà Giáng sinh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/games/gift-catch/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="Màn chơi Bắt Quà Rơi"></canvas>
+  <video id="video" playsinline muted hidden></video>
+
+  <!-- HUD, one player -->
+  <div id="hud" class="hud hidden">
+    <div class="chip"><span class="label">ĐIỂM</span><b id="hudScore">0</b></div>
+    <div class="chip combo"><span class="label">COMBO</span><b id="hudCombo">×1</b></div>
+    <div class="chip star hidden" id="hudStar"><span class="label">NGÔI SAO</span><b>★ ×2</b><span class="bar" id="hudStarBar"></span></div>
+    <div class="chip right" aria-label="Mạng" id="hudLivesChip"><span class="label">MẠNG</span><span class="lives" id="hudLives"></span></div>
+  </div>
+  <!-- HUD, two players -->
+  <div id="hudVs" class="hud-vs hidden">
+    <div class="vs-chip p1"><span class="label">NGƯỜI CHƠI 1</span><b id="vsScore0">0</b></div>
+    <div class="vs-time" id="vsTime">1:00</div>
+    <div class="vs-chip p2"><span class="label">NGƯỜI CHƠI 2</span><b id="vsScore1">0</b></div>
+  </div>
+  <div id="banner" class="banner hidden"></div>
+
+  <button id="muteBtn" class="icon-btn" type="button" aria-label="Tắt / bật âm thanh (M)"></button>
+  <button id="exitBtn" class="exit-btn hidden" type="button">Thoát <kbd>Esc</kbd></button>
+
+  <!-- Menu -->
+  <section id="menu" class="screen menu">
+    <div class="menu-col">
+      <a class="hub-link" href="../../">← Game Hub <kbd>Esc</kbd></a>
+      <div class="tag">GAME VẬN ĐỘNG · BƯỚC QUA LẠI</div>
+      <h1 class="title">Bắt Quà <span>Rơi</span></h1>
+      <p class="lead">Ông già Noel làm rơi quà khắp trời! Bước sang trái, sang phải để hứng quà vào bao tải. Coi chừng cục than, và đừng để quà rơi xuống đất.</p>
+
+      <div class="legend" aria-label="Các vật rơi">
+        <span>🎁 Hộp quà: +10 · quà to +25</span>
+        <span>⚫ Cục than: đừng hứng</span>
+        <span>⭐ Ngôi sao: điểm ×2 trong 6 giây</span>
+        <span>❤️ Trái tim: +1 mạng</span>
+      </div>
+
+      <div class="seg-row">
+        <div class="seg" role="group" aria-label="Số người chơi">
+          <button id="btnP1" type="button" aria-pressed="true">1 người</button>
+          <button id="btnP2" type="button" aria-pressed="false">2 người đối kháng</button>
+        </div>
+      </div>
+      <p class="mode-note" id="modeNote"></p>
+
+      <div class="buttons">
+        <button id="btnCamera" class="btn primary" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+          Chơi bằng camera
+        </button>
+        <button id="btnKeys" class="btn secondary" type="button">Chơi bằng bàn phím / chạm</button>
+      </div>
+      <p class="best" id="menuBest"></p>
+    </div>
+
+    <ol class="steps">
+      <li><b>Đứng cách camera khoảng 2–3 m</b><span>Chừa chỗ để bước sang hai bên. Camera cần thấy vai của bạn.</span></li>
+      <li><b>Bước để di chuyển bao tải</b><span>Bao tải đi theo người bạn. Bước một hai bước là đủ đi hết màn hình.</span></li>
+      <li><b>Hứng liền tay để nhân điểm</b><span>Cứ 8 món quà liền tay thì điểm nhân thêm 1, tối đa ×4.</span></li>
+    </ol>
+    <p class="privacy">Hình ảnh camera chỉ xử lý ngay trên máy bạn, không gửi đi đâu.</p>
+  </section>
+
+  <section id="loading" class="screen center hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Đang mở camera…</p>
+  </section>
+  <section id="error" class="screen center hidden">
+    <h2>Không mở được camera</h2>
+    <p id="errorText"></p>
+    <div class="buttons">
+      <button id="btnRetry" class="btn primary" type="button">Thử lại</button>
+      <button id="btnErrKeys" class="btn secondary" type="button">Chơi bằng bàn phím / chạm</button>
+      <button id="btnErrMenu" class="btn ghost" type="button">Về menu</button>
+    </div>
+  </section>
+
+  <section id="ready" class="panel-top hidden" aria-live="polite">
+    <b id="readyTitle"></b>
+    <span id="readyState"></span>
+  </section>
+
+  <section id="paused" class="screen center dim hidden">
+    <h2>Tạm dừng</h2>
+    <p id="pausedText"></p>
+  </section>
+
+  <section id="over" class="panel-top over hidden">
+    <div class="tag" id="overTag">HẾT MẠNG</div>
+    <h2 id="overTitle">Giỏi lắm!</h2>
+    <div class="stats">
+      <div><span>ĐIỂM</span><b id="ovScore">0</b></div>
+      <div><span>HỨNG ĐƯỢC</span><b id="ovCaught">0</b></div>
+      <div><span>COMBO DÀI NHẤT</span><b id="ovStreak">0</b></div>
+      <div><span>KỶ LỤC</span><b id="ovBest">0</b></div>
+    </div>
+    <div class="buttons">
+      <button id="btnAgain" class="btn primary" type="button">Chơi lại</button>
+      <button id="btnMenu" class="btn secondary" type="button">Menu</button>
+    </div>
+    <p class="hint" id="overHint"></p>
+  </section>
+
+  <section id="overVs" class="panel-top over hidden">
+    <div class="tag">KẾT QUẢ ĐỐI KHÁNG</div>
+    <h2 id="vsWinner"></h2>
+    <div class="vs-result">
+      <div class="vs-col p1" id="vsCol0">
+        <span class="vs-name">NGƯỜI CHƠI 1</span>
+        <b class="vs-big" id="vsrScore0">0</b><span class="vs-unit">điểm</span>
+        <ul><li>Hứng được <b id="vsrCaught0">0</b></li><li>Để rơi <b id="vsrMissed0">0</b></li><li>Hứng phải than <b id="vsrCoal0">0</b></li><li>Combo dài nhất <b id="vsrStreak0">0</b></li></ul>
+      </div>
+      <div class="vs-col p2" id="vsCol1">
+        <span class="vs-name">NGƯỜI CHƠI 2</span>
+        <b class="vs-big" id="vsrScore1">0</b><span class="vs-unit">điểm</span>
+        <ul><li>Hứng được <b id="vsrCaught1">0</b></li><li>Để rơi <b id="vsrMissed1">0</b></li><li>Hứng phải than <b id="vsrCoal1">0</b></li><li>Combo dài nhất <b id="vsrStreak1">0</b></li></ul>
+      </div>
+    </div>
+    <div class="buttons">
+      <button id="btnVsAgain" class="btn primary" type="button">Đấu lại</button>
+      <button id="btnVsMenu" class="btn secondary" type="button">Menu</button>
+    </div>
+    <p class="hint" id="vsHint"></p>
+  </section>
+
+  <script type="module" src="/src/games/gift-catch/main.js"></script>
+</body>
+</html>

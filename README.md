@@ -8,6 +8,8 @@ Bộ sưu tập game vận động chơi trên trình duyệt. Trang Hub liệt 
 | [Chém Trái Cây](#chém-trái-cây-) | Phản xạ, 1–2 người | Vung tay · chuột · cảm ứng |
 | [Tạo Dáng Qua Tường](#tạo-dáng-qua-tường-) | Vận động toàn thân, 1–2 người | Tạo dáng hai tay · bàn phím · cảm ứng |
 | [Trống Nhịp](#trống-nhịp-) | Nhịp điệu, 1–2 người | Đánh trống bằng tay · bàn phím · cảm ứng |
+| [Đỡ Bóng Tuyết](#đỡ-bóng-tuyết-) | Phản xạ, 1–2 người | Chặn bóng bằng tay · chuột · cảm ứng |
+| [Bắt Quà Rơi](#bắt-quà-rơi-) | Vận động toàn thân, 1–2 người | Bước sang trái / phải · bàn phím · chuột · cảm ứng |
 
 ## Chạy
 
@@ -40,6 +42,7 @@ Camera chỉ hoạt động khi mở game qua `localhost` hoặc `https`.
 | `ui.js` | Nút tắt tiếng + phím `M` (`bindMute`), chữ lớn giữa màn hình (`showBanner`), định dạng số và đồng hồ |
 | `base.css` | Giao diện chung: menu, nút, màn hình chờ/lỗi, HUD, bảng kết quả, phần 2 người. Mỗi game tự đặt bảng màu bằng biến CSS (`--accent`, `--bg`, `--p1`, `--p2`…) |
 | `scores.js` | Kỷ lục mỗi game, lưu trong `localStorage` (`gamehub:<id>:best`) để Hub hiển thị |
+| `rng.js` | Số ngẫu nhiên theo seed: cùng seed cho cùng chuỗi số, để hai người đối kháng gặp cùng một màn và test chạy lại được |
 | `paths.js` | Đường dẫn tới `public/` đúng từ mọi trang. Trang game khai báo `<meta name="hub-root" content="../../">` |
 
 **Thêm game mới:**
@@ -268,3 +271,93 @@ Các thông số nằm trong `CFG` và `SONGS` ở [src/games/rhythm-drums/drums
 | `audio.js` | Đồng hồ bài nhạc, hẹn giờ phát nhạc, tiếng 4 trống, bằng Web Audio |
 | `render.js` | Vẽ trống, vòng nốt, tay, chữ chấm điểm bằng canvas |
 | `main.js` | Màn hình, HUD, bàn phím / chạm, camera, chế độ 2 người |
+
+# Đỡ Bóng Tuyết ⛄
+
+Người tuyết ở xa ném bóng vào bạn. Mỗi quả bóng bay tới một điểm quanh người bạn; đưa tay vào đúng chỗ đó để chặn trước khi bóng trúng người.
+
+## Cách chơi
+
+| Vật bay tới | Cách xử lý | Kết quả |
+|---|---|---|
+| **Bóng tuyết** (vòng xanh nhạt) | Đưa một tay vào vòng | +10 điểm. Không chặn được là bị trúng |
+| **Bóng to** (viền xanh lá, chữ "2 TAY", từ giây 20) | Hai tay cùng chặn trước ngực | +30 điểm. Một tay không đủ |
+| **Cầu băng gai** (vòng đỏ nét đứt có dấu ✕, từ giây 12) | **Đừng chạm**, để nó bay qua | Chạm vào là bị thương |
+| **Hộp quà** (vòng vàng, từ giây 6) | Với tay chụp lấy | +50 điểm. Để bay qua thì không sao |
+
+- Mỗi quả có một **vòng tròn đích** thu nhỏ dần ở chỗ nó sẽ tới. Tay chỉ cần ở trong vòng vào khoảng 0,22 giây cuối trước khi bóng tới (bù độ trễ camera), nên không thể đặt tay sẵn từ đầu rồi giữ yên: cầu băng sẽ bay vào đúng những chỗ đó.
+- Từ giây 30 có lúc hai quả bay tới cùng lúc, luôn ở hai bên người, mỗi tay một quả.
+- **Combo:** chặn bóng hoặc chụp quà liền tay; cứ 10 lần thì điểm nhân thêm 1, tối đa ×4. Bị trúng hoặc chạm cầu băng là mất combo.
+- **1 người:** 3 mạng. Mất 1 mạng khi bị bóng trúng người hoặc chạm cầu băng. Bóng ném mỗi lúc một dày (1,5 giây xuống 0,6 giây một quả) và bay nhanh hơn (2 giây xuống 1,1 giây).
+
+| Điều khiển | Chặn bóng | Bắt đầu / chơi lại |
+|---|---|---|
+| Camera | Đưa tay thật vào vòng đích (tay trái găng xanh, tay phải găng vàng) | Đưa hai tay chạm hai quả bóng tuyết trên vai và giữ khoảng 0,6 giây |
+| Chuột / cảm ứng | Găng tay đi theo con trỏ hoặc ngón tay. Chỉ có một găng, nên một găng là đủ cho bóng to | `Enter` hoặc chạm màn hình |
+
+Với camera: đứng cách camera 1,5–2 m để camera thấy đầu, vai và hai tay khi dang ra hay giơ lên. Các điểm bóng tới đi theo vị trí và cỡ vai của bạn trong hình, nên ai cũng với tới được. Nếu camera không thấy bạn hơn 1 giây, game tạm dừng, rồi đếm ngược 3‑2‑1 khi bạn quay lại.
+
+Phím: `1` / `2` chọn số người chơi ở menu, `M` bật/tắt âm thanh, `Esc` về menu (ở menu thì về Hub).
+
+### 2 người đối kháng
+
+Màn hình chia đôi. Hai người gặp **cùng những quả bóng giống hệt nhau, cùng lúc** trong 60 giây. Không có mạng: bị trúng chỉ mất combo. Ai nhiều điểm hơn thì thắng. Màn kết quả có số lần chặn được, bị trúng, hộp quà và combo dài nhất.
+
+- **Camera:** đứng cạnh nhau cách camera khoảng 2 m; người đứng nửa trái là người chơi 1. Mỗi người chạm hai quả bóng trên vai mình để báo sẵn sàng.
+- **Màn hình cảm ứng:** mỗi người chạm trên nửa màn hình của mình.
+
+Các thông số nằm trong `CFG` ở [src/games/snow-guard/snow.js](src/games/snow-guard/snow.js).
+
+## Cấu trúc (src/games/snow-guard/)
+
+| File | Vai trò |
+|---|---|
+| `snow.js` | Luật chơi: ném bóng, chọn điểm tới, chấm chặn / trúng / chạm băng, combo, mạng, người thắng (thuần logic, có test) |
+| `render.js` | Vẽ sân tuyết, người tuyết, bóng bay theo phối cảnh, vòng đích, găng tay, hiệu ứng vỡ bằng canvas |
+| `audio.js` | Âm thanh tổng hợp bằng Web Audio |
+| `main.js` | Màn hình, HUD, chuột / cảm ứng, camera, chế độ 2 người |
+
+# Bắt Quà Rơi 🎁
+
+Ông già Noel làm rơi quà khắp trời. Bước sang trái, sang phải để hứng quà vào bao tải ở dưới màn hình.
+
+## Cách chơi
+
+| Vật rơi | Hứng được | Để rơi |
+|---|---|---|
+| **Hộp quà** | +10 điểm | Mất 1 mạng |
+| **Quà to** (từ giây 10, rơi nhanh hơn) | +25 điểm | Mất 1 mạng |
+| **Cục than** (viền đỏ, từ giây 5) | Mất 1 mạng | Không sao |
+| **Ngôi sao** (từ giây 18, nhiều nhất 20 giây một lần) | Mọi điểm ×2 trong 6 giây | Không sao |
+| **Trái tim** (chỉ khi đang thiếu mạng) | +1 mạng, tối đa 3. Đủ mạng thì tính như hộp quà | Không sao |
+
+- **Combo:** cứ 8 món hứng liền tay thì điểm nhân thêm 1, tối đa ×4. Để rơi quà hoặc hứng phải than là mất combo.
+- Quà rơi mỗi lúc một dày (1 giây xuống 0,42 giây một món) và nhanh hơn. Mỗi hộp quà luôn rơi đủ gần hộp trước để kịp di chuyển tới, kể cả khi dùng bàn phím.
+
+| Điều khiển | Di chuyển bao tải | Bắt đầu / chơi lại |
+|---|---|---|
+| Camera | Bước sang trái / phải. Bao tải đi theo giữa hai vai của bạn, khuếch đại 1,8 lần (2 người: 1,5 lần) nên chỉ cần bước một hai bước | Giơ hai tay lên quá đầu và giữ khoảng 1 giây |
+| Bàn phím | Giữ `←` `→` hoặc `A` `D` | `Enter` |
+| Chuột / cảm ứng | Rê chuột hoặc kéo ngón tay | Chạm màn hình |
+
+Với camera: đứng cách camera khoảng 2–3 m, chừa chỗ để bước sang hai bên. Nếu camera không thấy bạn hơn 1 giây, game tạm dừng, rồi đếm ngược 3‑2‑1 khi bạn quay lại.
+
+Phím: `1` / `2` chọn số người chơi ở menu, `M` bật/tắt âm thanh, `Esc` về menu (ở menu thì về Hub).
+
+### 2 người đối kháng
+
+Màn hình chia đôi, hai bên rơi **cùng những món giống hệt nhau, cùng lúc** trong 60 giây. Không có mạng và không có trái tim: để rơi quà chỉ mất combo, hứng phải than bị trừ 30 điểm (không xuống dưới 0). Ai nhiều điểm hơn thì thắng.
+
+- **Camera:** đứng cạnh nhau cách camera khoảng 3 m; người đứng nửa trái là người chơi 1. Mỗi người giơ hai tay lên quá đầu để báo sẵn sàng.
+- **Bàn phím:** người 1 dùng `A` `D`, người 2 dùng `←` `→`. Màn hình cảm ứng thì mỗi người kéo trên nửa màn hình của mình.
+
+Các thông số nằm trong `CFG` ở [src/games/gift-catch/catch.js](src/games/gift-catch/catch.js).
+
+## Cấu trúc (src/games/gift-catch/)
+
+| File | Vai trò |
+|---|---|
+| `catch.js` | Luật chơi: thả quà, rơi, hứng, ngôi sao, trái tim, combo, mạng, đổi vị trí người ra vị trí bao tải (thuần logic, có test) |
+| `render.js` | Vẽ trời đêm, mái nhà, quà, than, ngôi sao, trái tim, bao tải bằng canvas |
+| `audio.js` | Âm thanh tổng hợp bằng Web Audio |
+| `main.js` | Màn hình, HUD, bàn phím / chuột / cảm ứng, camera, chế độ 2 người |

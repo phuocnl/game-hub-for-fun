@@ -94,6 +94,55 @@ export const GAMES = [
         <g fill="#fff" opacity=".85"><path d="M152 70 v-26 l14 -4 v26" stroke="#fff" stroke-width="4" fill="none"/><circle cx="148" cy="72" r="6"/><circle cx="162" cy="68" r="6"/></g>
       </svg>`,
   },
+  {
+    id: 'snow-guard',
+    title: 'Đỡ Bóng Tuyết',
+    blurb: 'Người tuyết ném bóng tuyết vào bạn. Đưa tay chặn từng quả, dùng hai tay cho bóng to, né cầu băng và chụp hộp quà. Có chế độ 2 người.',
+    genre: 'Phản xạ',
+    players: '1–2 người',
+    controls: ['camera', 'mouse', 'touch'],
+    accent: '#6fd3ff',
+    scoreUnit: 'điểm',
+    cover: `
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081428"/><stop offset="1" stop-color="#1f3d6e"/></linearGradient>
+          <radialGradient id="sg-ball" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e6f1ff"/><stop offset="1" stop-color="#a9c4e8"/></radialGradient>
+        </defs>
+        <rect width="320" height="180" fill="url(#sg-sky)"/>
+        <path d="M0 120 Q80 110 160 118 T320 114 V180 H0Z" fill="#eef4ff"/>
+        <g transform="translate(160 104) scale(.55)"><circle cy="30" r="34" fill="#fff"/><circle cy="-16" r="24" fill="#fff"/><circle cy="-52" r="17" fill="#fff"/><path d="M2 -52 L22 -48 L2 -46Z" fill="#ff8a2a"/><rect x="-20" y="-38" width="40" height="8" fill="#d33b3b"/></g>
+        <circle cx="70" cy="62" r="26" fill="url(#sg-ball)"/>
+        <circle cx="70" cy="62" r="40" fill="none" stroke="#bfefff" stroke-width="4" opacity=".8"/>
+        <g transform="translate(52 82)"><ellipse rx="15" ry="18" fill="#5ee7ff"/><rect x="-15" y="11" width="30" height="7" fill="#fff"/></g>
+        <g transform="translate(250 70) rotate(20)"><path d="M0 -24 L7 -7 L24 0 L7 7 L0 24 L-7 7 L-24 0 L-7 -7Z" fill="#8fdcff" stroke="#ff5a6e" stroke-width="3"/></g>
+        <circle cx="250" cy="70" r="36" fill="none" stroke="#ff5a6e" stroke-width="3" stroke-dasharray="9 7"/>
+        <g fill="#fff" opacity=".8"><circle cx="30" cy="20" r="2"/><circle cx="120" cy="30" r="1.6"/><circle cx="200" cy="18" r="2"/><circle cx="300" cy="34" r="1.6"/><circle cx="160" cy="50" r="1.5"/></g>
+      </svg>`,
+  },
+  {
+    id: 'gift-catch',
+    title: 'Bắt Quà Rơi',
+    blurb: 'Quà Giáng sinh rơi khắp trời. Bước sang trái, sang phải để hứng vào bao tải, tránh cục than, nhặt ngôi sao để nhân đôi điểm. Có chế độ 2 người.',
+    genre: 'Vận động toàn thân',
+    players: '1–2 người',
+    controls: ['camera', 'keyboard', 'mouse', 'touch'],
+    accent: '#ff6b5e',
+    scoreUnit: 'điểm',
+    cover: `
+      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="gc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f33"/><stop offset="1" stop-color="#53306e"/></linearGradient></defs>
+        <rect width="320" height="180" fill="url(#gc-sky)"/>
+        <g fill="#24163d"><rect x="0" y="120" width="70" height="60"/><path d="M-6 120 L35 92 L76 120Z"/><rect x="250" y="110" width="70" height="70"/><path d="M244 110 L285 82 L326 110Z"/></g>
+        <g fill="#ffd27a"><rect x="16" y="134" width="12" height="14"/><rect x="270" y="126" width="12" height="14"/></g>
+        <g transform="translate(110 40) rotate(-10)"><rect x="-16" y="-12" width="32" height="28" fill="#2f9e5b"/><rect x="-18" y="-16" width="36" height="8" fill="#3cb86c"/><rect x="-3" y="-16" width="6" height="32" fill="#fff"/></g>
+        <g transform="translate(210 62) rotate(12)"><rect x="-13" y="-10" width="26" height="22" fill="#d6453d"/><rect x="-15" y="-13" width="30" height="7" fill="#ee5a50"/><rect x="-2.5" y="-13" width="5" height="25" fill="#ffd84a"/></g>
+        <path d="M250 26 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#ffd84a"/>
+        <circle cx="70" cy="70" r="11" fill="#1b1b1f" stroke="#ff5a3d" stroke-width="2.5"/>
+        <g transform="translate(160 140)"><ellipse cy="0" rx="40" ry="9" fill="#3a2412"/><path d="M-40 0 Q-56 34 -32 48 H32 Q56 34 40 0 Q0 12 -40 0Z" fill="#b5763d"/><path d="M-40 0 A40 9 0 0 0 40 0" fill="none" stroke="#ffd84a" stroke-width="5"/></g>
+        <g fill="#fff" opacity=".75"><circle cx="40" cy="24" r="2"/><circle cx="150" cy="14" r="1.6"/><circle cx="290" cy="60" r="2"/><circle cx="180" cy="100" r="1.5"/></g>
+      </svg>`,
+  },
 ];
 
 export const CONTROL_LABELS = {
